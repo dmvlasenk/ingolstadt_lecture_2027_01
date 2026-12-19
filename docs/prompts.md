@@ -62,3 +62,15 @@ rename common.md
 ## 2026-12-19 12:49:17
 
 commit
+
+## 2026-12-19 12:49:44
+
+create readme.
+
+## 2026-12-19 12:50:43
+
+dotnet run will rebuild automatically?
+
+## 2026-12-19 12:51:14
+
+commit
