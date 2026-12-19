@@ -1,7 +1,9 @@
 <Solution>
+  <Project Path="src/ContractExample/ContractExample.csproj" />
   <Project Path="src/ShoppingList/ShoppingList.csproj" />
   <Project Path="src/ShoppingList.Data/ShoppingList.Data.csproj" />
   <Project Path="src/ShoppingList.Reading/ShoppingList.Reading.csproj" />
   <Project Path="src/ShoppingList.Reports/ShoppingList.Reports.csproj" />
   <Project Path="tests/ShoppingList.IntegrationTests/ShoppingList.IntegrationTests.csproj" />
+  <Project Path="tests/ContractExample.Tests/ContractExample.Tests.csproj" />
 </Solution>

@@ -132,3 +132,47 @@ remove  StringUtils, use everwyhere text.Trim
 ## 2026-12-19 14:24
 
 commit
+
+## 2026-12-19 19:17
+
+create a separate project ContractExample, create a Product class there, whose fileds are Name, UnitPrice and Quantity (double=, should be also output of TotalPrice, check that Quantity and UnitPrice are always non-negative and TotalPrice between 0 and a static constant MAX_TOTAL_PRICE
+
+## 2026-12-19 19:19
+
+i want to have setters for names, UnitPrice and Quantity!
+
+## 2026-12-19 19:33
+
+change class. delete all checks. simply three setter, only empty constructor
+
+## 2026-12-19 19:35
+
+unit price and quationty should be non-negative
+
+## 2026-12-19 19:36
+
+i dislike! can we do it better
+
+## 2026-12-19 19:39
+
+i would like to formulate invariants as a sepaate function there: Quantity, UnitPrice and TotalPrice are non-negative
+
+## 2026-12-19 19:40
+
+revert last changes! i didnÄt ask you to cange setters!
+
+## 2026-12-19 19:41
+
+create a sepaate function for checkInvariants, and call it only from TotalPrice
+
+## 2026-12-19 19:54
+
+make a re-calculation of totalPrice be called by setting of quantity and UnitPrice
+
+## 2026-12-19 19:56
+
+add aditional field initialize. let total prices be recalculated only after initialization
+
+## 2026-12-19 20:00
+
+commit
