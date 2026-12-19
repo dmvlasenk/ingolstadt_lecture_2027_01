@@ -1,13 +1,16 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 
-namespace ShoppingList;
+namespace ShoppingList.Reading;
+
+// Inside the namespace, so that "ShoppingList" means the class and not the root namespace
+using ShoppingList.Data;
 
 /// <summary>
 /// Reads a shopping list with lines of the form "item, price per unit, quantity".
 /// Invalid lines are skipped and reported as warnings.
 /// </summary>
-internal sealed class ShoppingListParser(TextReader input, TextWriter warnings)
+public sealed class ShoppingListParser(TextReader input, TextWriter warnings)
 {
     private const int FieldCount = 3;
     private const NumberStyles NumberFormat = NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint;

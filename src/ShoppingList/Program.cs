@@ -1,3 +1,6 @@
+using ShoppingList.Reading;
+using ShoppingList.Reports;
+
 namespace ShoppingList;
 
 public static class Program

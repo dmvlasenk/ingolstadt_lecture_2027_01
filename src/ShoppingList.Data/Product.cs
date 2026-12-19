@@ -1,7 +1,7 @@
-namespace ShoppingList;
+namespace ShoppingList.Data;
 
 /// <summary>One item of the shopping list.</summary>
-internal sealed record Product
+public sealed record Product
 {
     private Product(string name, decimal unitPrice, decimal quantity, string unit)
     {

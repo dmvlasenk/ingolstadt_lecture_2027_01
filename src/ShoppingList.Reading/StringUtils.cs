@@ -1,4 +1,4 @@
-namespace ShoppingList;
+namespace ShoppingList.Reading;
 
 internal static class StringUtils
 {

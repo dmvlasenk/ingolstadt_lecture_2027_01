@@ -1,7 +1,7 @@
-namespace ShoppingList;
+namespace ShoppingList.Data;
 
 /// <summary>The products to buy, in input order.</summary>
-internal sealed class ShoppingList
+public sealed class ShoppingList
 {
     private readonly List<Product> _products = [];
 

@@ -52,18 +52,23 @@ dotnet test ShoppingList.slnx
 
 | Path | Content |
 |---|---|
-| `src/ShoppingList` | The console program |
+| `src/ShoppingList` | The console program; connects the modules |
+| `src/ShoppingList.Data` | Data module: the shopping list and its products |
+| `src/ShoppingList.Reading` | Reading module: turns input text into a shopping list |
+| `src/ShoppingList.Reports` | Reports module: writes the invoice |
 | `tests/ShoppingList.IntegrationTests` | Tests that run the whole program on a real input file |
 | `.claude/rules` | Coding rules: SOLID, modules, tests, C# conventions |
 | `.editorconfig`, `Directory.Build.props` | Code style; every warning fails the build |
 
+The reading and reports modules depend only on the data module, not on each other. The data module depends on nothing.
+
 ### Classes
 
-| Class | Responsibility |
-|---|---|
-| `Program` | Connects the objects and runs them |
-| `ShoppingListParser` | Reads the shopping list and reports invalid lines |
-| `ShoppingList` | Holds the products and calculates the total |
-| `Product` | Holds the data of one item and calculates its cost |
-| `ShoppingListReport` | Writes the invoice |
-| `StringUtils` | Trims text |
+| Module | Class | Responsibility |
+|---|---|---|
+| `ShoppingList` | `Program` | Connects the objects and runs them |
+| `ShoppingList.Data` | `ShoppingList` | Holds the products and calculates the total |
+| `ShoppingList.Data` | `Product` | Holds the data of one item and calculates its cost |
+| `ShoppingList.Reading` | `ShoppingListParser` | Reads the shopping list and reports invalid lines |
+| `ShoppingList.Reading` | `StringUtils` | Trims text |
+| `ShoppingList.Reports` | `ShoppingListReport` | Writes the invoice |

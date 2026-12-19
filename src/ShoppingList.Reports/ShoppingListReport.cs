@@ -1,9 +1,12 @@
 using System.Globalization;
 
-namespace ShoppingList;
+namespace ShoppingList.Reports;
+
+// Inside the namespace, so that "ShoppingList" means the class and not the root namespace
+using ShoppingList.Data;
 
 /// <summary>Writes the invoice: one line per product with its cost, then the total.</summary>
-internal sealed class ShoppingListReport(TextWriter output)
+public sealed class ShoppingListReport(TextWriter output)
 {
     public void Write(ShoppingList shoppingList)
     {

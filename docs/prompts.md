@@ -108,3 +108,19 @@ make an instruction since we will make many commits without code change
 ## 2026-12-19 13:22
 
 коммить
+
+## 2026-12-19 14:02
+
+i want to write output in excel format if extension of output file  name i give in output is xlsx
+
+## 2026-12-19 14:16
+
+сделай стеш
+
+## 2026-12-19 14:19
+
+split software in modules: one for reading , other fro data (e.g. shoping list), the tird one - reports
+
+## 2026-12-19 14:23
+
+commit
