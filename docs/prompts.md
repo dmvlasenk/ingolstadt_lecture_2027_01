@@ -74,3 +74,23 @@ dotnet run will rebuild automatically?
 ## 2026-12-19 12:51:14
 
 commit
+
+## 2026-12-19 13:15:26
+
+упс, я что-то не то поменял. у меня программа упала
+
+## Восстановлено после сброса файлов 2026-12-19 13:13:30 (точное время промптов утеряно, они были до сброса)
+
+write a software now
+
+should i write in coding-princile that you need to call tests always our you will do it automatically
+
+make an instruction since we will make many commits without code change
+
+## 2026-12-19 13:17:13
+
+мне код не нравится, но я бы хотел его сохранить. застешь его
+
+## 2026-12-19 13:17:44
+
+коммить

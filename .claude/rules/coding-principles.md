@@ -21,7 +21,8 @@ Apply these where they solve a real problem: add an abstraction at an I/O bounda
 
 - Write a failing test first; never change a test just to make it pass.
 - Test observable behaviour, not internal details.
-- Run all tests before saying the work is done.
+- Run all tests after every change to code, tests or build settings, before saying the work is done. Never commit such a change while a test fails, unless the user asks for it.
+- Skip the tests when only documentation, instructions or the prompt log changed.
 
 ## Errors
 
