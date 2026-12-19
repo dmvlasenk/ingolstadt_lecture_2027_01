@@ -124,3 +124,11 @@ split software in modules: one for reading , other fro data (e.g. shoping list),
 ## 2026-12-19 14:23
 
 commit
+
+## 2026-12-19 14:24
+
+remove  StringUtils, use everwyhere text.Trim
+
+## 2026-12-19 14:24
+
+commit

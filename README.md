@@ -70,5 +70,4 @@ The reading and reports modules depend only on the data module, not on each othe
 | `ShoppingList.Data` | `ShoppingList` | Holds the products and calculates the total |
 | `ShoppingList.Data` | `Product` | Holds the data of one item and calculates its cost |
 | `ShoppingList.Reading` | `ShoppingListParser` | Reads the shopping list and reports invalid lines |
-| `ShoppingList.Reading` | `StringUtils` | Trims text |
 | `ShoppingList.Reports` | `ShoppingListReport` | Writes the invoice |

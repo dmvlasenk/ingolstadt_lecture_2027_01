@@ -51,7 +51,7 @@ public sealed class ShoppingListParser(TextReader input, TextWriter warnings)
         product = null;
         error = null;
 
-        var fields = line.Split(',').Select(StringUtils.Trim).ToArray();
+        var fields = line.Split(',').Select(field => field.Trim()).ToArray();
         if (fields.Length != FieldCount)
         {
             error = string.Create(
@@ -93,7 +93,7 @@ public sealed class ShoppingListParser(TextReader input, TextWriter warnings)
         }
 
         unit = text[unitStart..];
-        return TryParseNumber(StringUtils.Trim(text[..unitStart]), out quantity) && quantity > 0;
+        return TryParseNumber(text[..unitStart].Trim(), out quantity) && quantity > 0;
     }
 
     private static bool TryParseNumber(string text, out decimal number) =>
