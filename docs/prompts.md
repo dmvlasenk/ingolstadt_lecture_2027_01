@@ -29,3 +29,36 @@ Start by writing only the integration tests shown in the image.
 ## 2026-12-19 12:39:40
 
 commit
+
+## 2026-12-19 12:40:46
+
+i want to have some common instructions for coding like following solid, etc. how to do it in optimal way
+
+## 2026-12-19 12:41:44
+
+will you read this every time autumatically?
+
+## 2026-12-19 12:42:43
+
+yes
+
+## 2026-12-19 12:45:34
+
+wait, solid is much more than what you wrote down in c# 
+split the file int common instruction like solid or - Write a failing test first; never change a test just to make it pass.
+
+## 2026-12-19 12:47:31
+
+common.md will be writenn always?
+
+## 2026-12-19 12:47:44
+
+common.md will be read always?
+
+## 2026-12-19 12:48:29
+
+rename common.md
+
+## 2026-12-19 12:49:17
+
+commit
