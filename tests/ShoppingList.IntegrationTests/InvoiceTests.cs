@@ -45,10 +45,67 @@ public sealed class InvoiceTests : IDisposable
         Assert.Equal(["Total: 0.00"], invoice);
     }
 
+    [Theory]
+    [InlineData("Milk, 2.20, two", "line 1 skipped: invalid quantity: 'two'")]
+    [InlineData("Milk, 2.20, 0l", "line 1 skipped: invalid quantity: '0l'")]
+    [InlineData("Milk, 2.20, 1 1.5l", "line 1 skipped: invalid quantity: '1 1.5l'")]
+    [InlineData("Milk, cheap, 2l", "line 1 skipped: invalid price: 'cheap'")]
+    [InlineData(" , 2.20, 2l", "line 1 skipped: missing item name")]
+    public void InvalidField_IsReported(string line, string expectedWarning)
+    {
+        var (invoice, warnings) = Run(line);
+
+        Assert.Equal([expectedWarning], warnings);
+        Assert.Equal(["Total: 0.00"], invoice);
+    }
+
+    [Fact]
+    public void BlankLines_AreIgnoredButCounted()
+    {
+        var (invoice, warnings) = Run("Bread, 1.80, 1", "", "Milk");
+
+        Assert.Equal(["line 3 skipped: expected 3 fields, found 1"], warnings);
+        Assert.Equal(["Bread, 1.80, 1, 1.80", "Total: 1.80"], invoice);
+    }
+
+    [Fact]
+    public void Total_IsTheSumOfThePrintedLineCosts()
+    {
+        var (invoice, _) = Run("Nuts, 0.05, 0.5kg", "Tea, 0.05, 0.5kg");
+
+        Assert.Equal(
+            ["Nuts, 0.05, 0.5kg, 0.03", "Tea, 0.05, 0.5kg, 0.03", "Total: 0.06"],
+            invoice);
+    }
+
+    [Fact]
+    public void MissingFile_IsReportedWithoutInvoice()
+    {
+        File.Delete(_inputFile);
+
+        var (invoice, errors) = RunProgram(_inputFile);
+
+        Assert.Empty(invoice);
+        Assert.StartsWith("cannot read shopping list:", Assert.Single(errors));
+    }
+
+    [Fact]
+    public void MissingArgument_PrintsUsage()
+    {
+        var (invoice, errors) = RunProgram();
+
+        Assert.Empty(invoice);
+        Assert.Equal(["usage: ShoppingList <shopping-list-file>"], errors);
+    }
+
     private (string[] Invoice, string[] Warnings) Run(params string[] inputLines)
     {
         File.WriteAllLines(_inputFile, inputLines);
+        return RunProgram(_inputFile);
+    }
 
+    private static (string[] Invoice, string[] Errors) RunProgram(params string[] args)
+    {
         var originalOut = Console.Out;
         var originalError = Console.Error;
         using var output = new StringWriter();
@@ -57,7 +114,7 @@ public sealed class InvoiceTests : IDisposable
         {
             Console.SetOut(output);
             Console.SetError(error);
-            Program.Main([_inputFile]);
+            Program.Main(args);
         }
         finally
         {

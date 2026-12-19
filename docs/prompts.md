@@ -94,3 +94,17 @@ make an instruction since we will make many commits without code change
 ## 2026-12-19 13:17:44
 
 коммить
+
+## 2026-12-19 13:18
+
+[Изображение: слайд «Was ändert sich jetzt?» — FEATURE: EUR neben den Preisen]
+
+сделай имплементацию как на слайде.
+
+## 2026-12-19 13:20
+
+[изображение: слайд «Neue Architektur: Klassen und Aufrufe»] сделай имплементацию как на слайде
+
+## 2026-12-19 13:22
+
+коммить

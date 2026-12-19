@@ -2,8 +2,6 @@
 
 A C# console program that reads a shopping list from a text file, adds the cost of each item and prints the total.
 
-> **Status:** the integration tests are written, the program is not implemented yet. Both tests currently fail.
-
 ## Example
 
 Each input line has three fields: item, price per unit, quantity. The quantity may have a unit.
@@ -32,7 +30,7 @@ An invalid line is left out of the invoice and reported as a warning. The rest o
 | `Milk, -2.20, 2l` | `line 1 skipped: invalid price: '-2.20'` |
 | `Bread 1.80, 2` | `line 2 skipped: expected 3 fields, found 2` |
 
-The invoice goes to standard output, warnings go to standard error. The input file is not changed.
+Blank lines are ignored. The invoice goes to standard output, warnings go to standard error. The input file is not changed.
 
 ## Usage
 
@@ -58,3 +56,14 @@ dotnet test ShoppingList.slnx
 | `tests/ShoppingList.IntegrationTests` | Tests that run the whole program on a real input file |
 | `.claude/rules` | Coding rules: SOLID, modules, tests, C# conventions |
 | `.editorconfig`, `Directory.Build.props` | Code style; every warning fails the build |
+
+### Classes
+
+| Class | Responsibility |
+|---|---|
+| `Program` | Connects the objects and runs them |
+| `ShoppingListParser` | Reads the shopping list and reports invalid lines |
+| `ShoppingList` | Holds the products and calculates the total |
+| `Product` | Holds the data of one item and calculates its cost |
+| `ShoppingListReport` | Writes the invoice |
+| `StringUtils` | Trims text |
