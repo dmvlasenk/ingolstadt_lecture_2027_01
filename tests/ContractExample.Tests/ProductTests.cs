@@ -29,6 +29,18 @@ public sealed class ProductTests
     }
 
     [Theory]
+    [InlineData("")]
+    [InlineData(null)]
+    public void EmptyName_IsRejectedAndLeavesTheProductUnchanged(string? name)
+    {
+        var product = new Product { Name = "Milk" };
+
+        Assert.ThrowsAny<ArgumentException>(() => product.Name = name!);
+
+        Assert.Equal("Milk", product.Name);
+    }
+
+    [Theory]
     [InlineData(0)]
     [InlineData(-0.01)]
     [InlineData(double.NaN)]
@@ -74,6 +86,16 @@ public sealed class ProductTests
     }
 
     [Fact]
+    public void Initialize_WithoutName_ReportsTheViolatedInvariant()
+    {
+        var product = new Product { UnitPrice = 2, Quantity = 3 };
+
+        var error = Assert.Throws<InvalidOperationException>(() => product.Initialize());
+
+        Assert.Equal("Invariant violated: Name is not empty", error.Message);
+    }
+
+    [Fact]
     public void BeforeInitialization_ReadingTheTotalPriceThrows()
     {
         var product = new Product { UnitPrice = 2, Quantity = 3 };
@@ -84,7 +106,7 @@ public sealed class ProductTests
     [Fact]
     public void AfterInitialization_EachChangeRecalculatesTheTotalPrice()
     {
-        var product = new Product { UnitPrice = 2, Quantity = 3 };
+        var product = new Product { Name = "Milk", UnitPrice = 2, Quantity = 3 };
 
         product.Initialize();
         Assert.Equal(6, product.TotalPrice);

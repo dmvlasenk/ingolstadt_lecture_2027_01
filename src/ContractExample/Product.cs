@@ -10,7 +10,16 @@ public sealed class Product
     {
     }
 
-    public string Name { get; set; } = "";
+    /// <exception cref="ArgumentException">The value is null or empty.</exception>
+    public string Name
+    {
+        get;
+        set
+        {
+            ArgumentException.ThrowIfNullOrEmpty(value, nameof(Name));
+            field = value;
+        }
+    } = "";
 
     /// <exception cref="ArgumentOutOfRangeException">The value is negative or zero.</exception>
     public double UnitPrice
@@ -86,6 +95,10 @@ public sealed class Product
         if (!(_totalPrice > 0))
         {
             throw new InvalidOperationException("Invariant violated: TotalPrice > 0");
+        }
+        if (string.IsNullOrEmpty(Name))
+        {
+            throw new InvalidOperationException("Invariant violated: Name is not empty");
         }
     }
 }

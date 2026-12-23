@@ -292,3 +292,15 @@ in CheckInvariants make throw new InvalidOperationException("Invariant violated:
 ## 2026-12-23 15:05
 
 commit
+
+## 2026-12-23 15:06
+
+add in invariant that name should be non-empty.
+
+## 2026-12-23 15:08
+
+in name setter add check for emptinnes
+
+## 2026-12-23 15:09
+
+commit
