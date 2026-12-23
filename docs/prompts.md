@@ -446,3 +446,28 @@ move slide 4 into backup
 ## 2026-12-23 21:04
 
 commit
+
+## 2026-12-23 21:09
+
+on slide 4 add two sections: where should we place the logic about this limits? 
+second section by mouse-click: second section best of all - in the class itself. we need a contract.
+
+## 2026-12-23 21:10
+
+add isInitialized into code
+
+## 2026-12-23 21:11
+
+copy code from slide 3
+
+## 2026-12-23 21:13
+
+recht nach eingaben add Asugaben : TotalPrice > 0, IsInitialized = True if Initialized is called
+
+## 2026-12-23 21:14
+
+mach augaben unter ausgaben in gleichen block
+
+## 2026-12-23 21:14
+
+commit

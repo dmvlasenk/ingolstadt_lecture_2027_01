@@ -149,6 +149,25 @@ PRODUCT_TESTS = [
 
 # Inputs and their constraints; the constraints appear one per click
 PRODUCT_INPUTS = [("Name", "nicht leer"), ("UnitPrice", "> 0"), ("Quantity", "> 0")]
+# Outputs: name, guarantee and its condition (or "")
+PRODUCT_OUTPUTS = [("TotalPrice", "> 0", ""),
+                   ("IsInitialized", "= true", " nach Aufruf von Initialize()")]
+
+
+PRODUCT_CODE_W = Inches(4.65)  # fits the longest code line
+
+
+def product_code_panel(s, x, h, space):
+    """Code panel with the public members of Product, the same on every slide; space is
+    the distance between the lines in points. Returns the top of the first code line."""
+    w = PRODUCT_CODE_W - 2 * PAD
+    add_panel(s, x, TOP, PRODUCT_CODE_W, h, CODE_BG)
+    add_text(s, x + PAD, TOP + PAD, w, Inches(0.4), "public class Product",
+             size=DIAGRAM, color=CODE_ACCENT, font=MONO_FONT, bold=True)
+    y = TOP + PAD + HEADER
+    rows = [[(line, DIAGRAM, CODE_FG, MONO_FONT, False)] for line in PRODUCT_CODE_INITIALIZED]
+    add_rich(s, x + PAD, y, w, TOP + h - PAD - y, rows, space_after=space)
+    return y
 
 
 def slide_product_prompt(prs):
@@ -156,8 +175,7 @@ def slide_product_prompt(prs):
     line, the public members with IsInitialized on the right."""
     s = new_slide(prs, "Beispiel: Klasse Product")
     ph = Inches(4.75)
-    cw = Inches(4.65)       # the longest code line
-    pw = CW - GAP - cw
+    pw = CW - GAP - PRODUCT_CODE_W
 
     # Prompt card (left)
     add_panel(s, M, TOP, pw, ph, CARD)
@@ -169,11 +187,7 @@ def slide_product_prompt(prs):
 
     # Code panel (right)
     cx = M + pw + GAP
-    add_panel(s, cx, TOP, cw, ph, CODE_BG)
-    add_text(s, cx + PAD, TOP + PAD, cw - 2 * PAD, Inches(0.4), "public class Product",
-             size=DIAGRAM, color=CODE_ACCENT, font=MONO_FONT, bold=True)
-    rows = [[(line, DIAGRAM, CODE_FG, MONO_FONT, False)] for line in PRODUCT_CODE_INITIALIZED]
-    add_rich(s, cx + PAD, y, cw - 2 * PAD, TOP + ph - PAD - y, rows, space_after=18)
+    product_code_panel(s, cx, ph, space=18)
 
 
 def slide_product_tests(prs):
@@ -209,38 +223,56 @@ def slide_product_tests(prs):
 
 
 def slide_product(prs):
-    """The constraints on the inputs: on the left the public members on a code panel, on
-    the right each input level with its code line; each click shows the constraint of the
-    next input."""
+    """The constraints: on the left the public members on a code panel, on the right
+    the inputs, each level with its code line, and the outputs; below the question where
+    the checks belong. Each click shows the next constraint, the last one the answer."""
     s = new_slide(prs, "Einschränkungen für die Eingaben")
-    ph = Inches(4.0)
-    cw = Inches(5.3)        # the longest code line
-    space = 24              # points between the code lines
+    ph = Inches(3.85)
+    space = 15              # points between the code lines
     pitch = Pt(DIAGRAM * 1.172 + space)  # Consolas line height plus the space
-    y = TOP + PAD + Inches(0.65)
-    ty = y - Pt(5.5)        # larger text on the baseline of its code line
 
     # Code panel (left)
-    add_panel(s, M, TOP, cw, ph, CODE_BG)
-    add_text(s, M + PAD, TOP + PAD, cw - 2 * PAD, Inches(0.45), "public class Product", size=DIAGRAM,
-             color=CODE_ACCENT, font=MONO_FONT, bold=True)
-    rows = [[(f"{i}  ", DIAGRAM, CODE_DIM, MONO_FONT, False), (line, DIAGRAM, CODE_FG, MONO_FONT, False)]
-            for i, line in enumerate(PRODUCT_CODE, 1)]
-    add_rich(s, M + PAD, y, cw - 2 * PAD, TOP + ph - PAD - y, rows, space_after=space)
+    y = product_code_panel(s, M, ph, space)
+    ty = y - Pt(5.5)        # larger text on the baseline of its code line
 
-    # Card with the inputs (right)
-    dx = M + cw + GAP
+    # Card (right): the inputs, below them the outputs
+    dx = M + PRODUCT_CODE_W + GAP
     dw = M + CW - dx
     add_panel(s, dx, TOP, dw, ph, CARD)
-    x, w, name_w = dx + PAD, dw - 2 * PAD, Inches(1.6)
-    add_text(s, x, TOP + PAD, w, Inches(0.45), "Eingaben", size=DIAGRAM, color=ACCENT, bold=True)
+    x, w, name_w = dx + PAD, dw - 2 * PAD, Inches(1.75)
+    label_h, line_h = Inches(0.35), Inches(0.45)
     constraints = []
-    for i, (name, constraint) in enumerate(PRODUCT_INPUTS):
-        add_text(s, x, ty + i * pitch, name_w, Inches(0.45), name, size=BODY, color=INK)
-        constraints.append(add_text(s, x + name_w, ty + i * pitch, w - name_w, Inches(0.45),
-                                    constraint, size=BODY, color=ACCENT, bold=True))
 
-    appear_on_click(s, *constraints)
+    def constraint_row(y, name, constraint, condition=""):
+        add_text(s, x, y, name_w, line_h, name, size=BODY, color=INK)
+        row = [(constraint, BODY, ACCENT, BODY_FONT, True), (condition, BODY, INK, BODY_FONT, False)]
+        constraints.append(add_rich(s, x + name_w, y, w - name_w, line_h,
+                                    [[run for run in row if run[0]]], space_after=0))
+
+    add_text(s, x, TOP + PAD, w, label_h, "Eingaben", size=DIAGRAM, color=ACCENT, bold=True)
+    for i, (name, constraint) in enumerate(PRODUCT_INPUTS):
+        constraint_row(ty + i * pitch, name, constraint)
+    oy = ty + len(PRODUCT_INPUTS) * pitch + Inches(0.1)
+    add_text(s, x, oy, w, label_h, "Ausgaben", size=DIAGRAM, color=ACCENT, bold=True)
+    for i, output in enumerate(PRODUCT_OUTPUTS):
+        constraint_row(oy + label_h + i * line_h, *output)
+
+    # Bottom: where the checks belong; the answer appears with the last click
+    msg_h = Inches(0.72)
+    qy = TOP + ph + Inches(0.2)
+    ay = BOTTOM - msg_h
+    add_panel(s, M, qy, CW, msg_h, CARD)
+    add_text(s, M + PAD, qy, CW - 2 * PAD, msg_h,
+             "Wo sollte die Logik für diese Einschränkungen stehen?",
+             size=BODY, color=INK, bold=True, anchor=MSO_ANCHOR.MIDDLE)
+    answer = s.shapes.add_group_shape([
+        add_panel(s, M, ay, CW, msg_h, CARD),
+        add_text(s, M + PAD, ay, CW - 2 * PAD, msg_h,
+                 "Am besten in der Klasse selbst: Wir brauchen einen Vertrag (Contract).",
+                 size=BODY, color=ACCENT, bold=True, anchor=MSO_ANCHOR.MIDDLE)])
+    answer.name = "Answer"
+
+    appear_on_click(s, *constraints, answer)
 
 
 COMMAND = "bill.exe Input.txt Output.txt"
