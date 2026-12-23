@@ -176,3 +176,31 @@ add aditional field initialize. let total prices be recalculated only after init
 ## 2026-12-19 20:00
 
 commit
+
+## 2026-12-23 13:39
+
+переделай инвойс-тест, он должен работать аналогично интеграционным тестам D:\sync\Dmitry_Soft\probevorlesungen\2026_12_münchen\tests\CMakeLists.txt
+
+## 2026-12-23 13:42
+
+rename to integrationtests.cs.
+
+## 2026-12-23 13:45
+
+move happpath into success subfolder, other into fail subfolder
+
+## 2026-12-23 13:46
+
+rename folder Cases into data
+
+## 2026-12-23 13:47
+
+why do we need hard-coded data in ValidList_PrintsInvoiceWithLineCostsAndTotal? i assumed that you will read data/success instead
+
+## 2026-12-23 13:49
+
+please write down names of the tests
+
+## 2026-12-23 13:50
+
+commit

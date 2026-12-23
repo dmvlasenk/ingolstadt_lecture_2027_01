@@ -56,7 +56,8 @@ dotnet test ShoppingList.slnx
 | `src/ShoppingList.Data` | Data module: the shopping list and its products |
 | `src/ShoppingList.Reading` | Reading module: turns input text into a shopping list |
 | `src/ShoppingList.Reports` | Reports module: writes the invoice |
-| `tests/ShoppingList.IntegrationTests` | Tests that run the whole program on a real input file |
+| `tests/ShoppingList.IntegrationTests` | Tests that run the whole program as a separate process |
+| `tests/ShoppingList.IntegrationTests/data` | Test cases in the `success` and `fail` subfolders, one test per `<case>.in`: expected invoice in `<case>.out`, expected warnings in `<case>.err` (none if missing) |
 | `.claude/rules` | Coding rules: SOLID, modules, tests, C# conventions |
 | `.editorconfig`, `Directory.Build.props` | Code style; every warning fails the build |
 

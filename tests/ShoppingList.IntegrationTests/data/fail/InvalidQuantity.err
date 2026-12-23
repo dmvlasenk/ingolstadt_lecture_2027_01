@@ -1,0 +1,4 @@
+line 1 skipped: invalid quantity: 'two'
+line 2 skipped: invalid quantity: '0l'
+line 3 skipped: invalid quantity: '1 1.5l'
+line 4 skipped: invalid quantity: '-1kg'
