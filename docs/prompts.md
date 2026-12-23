@@ -304,3 +304,12 @@ in name setter add check for emptinnes
 ## 2026-12-23 15:09
 
 commit
+
+## 2026-12-23
+change the sctructure of the silde. left - description: eine wahre, eingaben: Name (non-empty), Unit-Price > 0, Quantity > 0, Nebenbedingungen: TotalPrice is calculated only for initialized ware.  right - source code as now.
+
+## 2026-12-23
+вопрос верни: какие тут ограничения на ввод. и сделай что nichtleer появляется по первому маусклику и выделенным шнифтом, по второму маусклику > 0 для юнит-прайсс и т.д.
+
+## 2026-12-23
+commit

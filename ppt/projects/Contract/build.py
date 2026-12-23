@@ -122,53 +122,60 @@ PRODUCT_CODE = [
     "void Initialize();",
 ]
 
-PRODUCT_IO = [
-    ("Klasse", "ein Artikel der Einkaufsliste"),
-    ("Eingaben", "Name, UnitPrice, Quantity"),
-    ("Ausgabe", "TotalPrice = UnitPrice · Quantity, berechnet von Initialize()"),
-]
+PRODUCT_KIND = "eine Ware"
+# Inputs and their constraints; the constraints appear one per click
+PRODUCT_INPUTS = [("Name", "nicht leer"), ("UnitPrice", "> 0"), ("Quantity", "> 0")]
+PRODUCT_SIDE = "TotalPrice wird nur für eine initialisierte Ware berechnet"
 
 
 def slide_product(prs):
-    """The example class: its public members on a code panel, next to them what the
-    class is, its inputs and its output; below the open question about the inputs,
-    on click the answer."""
+    """The example class: on the left what the class is, its inputs and the side
+    condition, on the right its public members on a code panel; below the question
+    about the inputs. Each click shows the constraint of the next input."""
     s = new_slide(prs, "Beispiel: Klasse Product")
-    msg_h, ah = STRATEGY_SHORT_H, Inches(1.0)
-    ph = BOTTOM - ah - GAP - msg_h - GAP - TOP
+    msg_h = STRATEGY_SHORT_H
+    ph = BOTTOM - msg_h - GAP - TOP
+    label_h, line_h, sep = Inches(0.4), Inches(0.5), Inches(0.12)
 
-    # Code panel (left)
+    # Code panel (right)
     cw = Inches(6.4)
-    add_panel(s, M, TOP, cw, ph, CODE_BG)
-    add_text(s, M + PAD, TOP + PAD, cw - 2 * PAD, Inches(0.4), "public sealed class Product", size=DIAGRAM,
+    cx = M + CW - cw
+    add_panel(s, cx, TOP, cw, ph, CODE_BG)
+    add_text(s, cx + PAD, TOP + PAD, cw - 2 * PAD, Inches(0.4), "public sealed class Product", size=DIAGRAM,
              color=CODE_ACCENT, font=MONO_FONT, bold=True)
     y = TOP + PAD + HEADER
-    code_lines(s, M + PAD, y, cw - 2 * PAD, TOP + ph - PAD - y, PRODUCT_CODE, size=DIAGRAM)
+    code_lines(s, cx + PAD, y, cw - 2 * PAD, TOP + ph - PAD - y, PRODUCT_CODE, size=DIAGRAM)
 
-    # Description card (right)
-    dx = M + cw + GAP
-    dw = M + CW - dx
-    add_panel(s, dx, TOP, dw, ph, CARD)
-    rows = []
-    for label, text in PRODUCT_IO:
-        rows.append([(label, DIAGRAM, ACCENT, BODY_FONT, True)])
-        rows.append([(text, BODY, INK, BODY_FONT, False)])
-    add_rich(s, dx + PAD, TOP + PAD, dw - 2 * PAD, ph - 2 * PAD, rows, space_after=6)
+    # Description card (left)
+    dw = cx - GAP - M
+    add_panel(s, M, TOP, dw, ph, CARD)
+    x, w = M + PAD, dw - 2 * PAD
 
-    # Bottom: the open question, below it on click the answer
-    qy = BOTTOM - ah - GAP - msg_h
+    def label(y, text):
+        add_text(s, x, y, w, label_h, text, size=DIAGRAM, color=ACCENT, bold=True)
+        return y + label_h
+
+    y = label(TOP + PAD, "Klasse")
+    add_text(s, x, y, w, line_h, PRODUCT_KIND, size=BODY, color=INK)
+    y = label(y + line_h + sep, "Eingaben")
+    name_w = Inches(1.45)
+    constraints = []
+    for name, constraint in PRODUCT_INPUTS:
+        add_text(s, x, y, name_w, line_h, name, size=BODY, color=INK)
+        constraints.append(add_text(s, x + name_w, y, w - name_w, line_h, constraint,
+                                    size=BODY, color=ACCENT, bold=True))
+        y += line_h
+    y = label(y + sep, "Nebenbedingungen")
+    add_text(s, x, y, w, TOP + ph - PAD - y, PRODUCT_SIDE, size=BODY, color=INK)
+
+    # Bottom: the question about the inputs
+    qy = BOTTOM - msg_h
     add_panel(s, M, qy, CW, msg_h, CARD)
     add_text(s, M + PAD, qy, CW - 2 * PAD, msg_h,
              "Welche Einschränkungen gelten Ihrer Meinung nach für die Eingaben?",
              size=BODY, color=INK, bold=True, anchor=MSO_ANCHOR.MIDDLE)
-    ay = BOTTOM - ah
-    panel = add_panel(s, M, ay, CW, ah, RED_BG)
-    text = add_text(s, M, ay, CW, ah, "Quantity > 0  und  UnitPrice > 0", size=TITLE,
-                    color=HL_TEXT, font=MONO_FONT, bold=True, anchor=MSO_ANCHOR.MIDDLE,
-                    align=PP_ALIGN.CENTER)
-    answer = s.shapes.add_group_shape([panel, text])
-    answer.name = "Answer"
-    appear_on_click(s, answer)
+
+    appear_on_click(s, *constraints)
 
 
 COMMAND = "bill.exe Input.txt Output.txt"
