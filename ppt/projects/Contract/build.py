@@ -122,10 +122,57 @@ PRODUCT_CODE = [
     "void Initialize();",
 ]
 
+# The prompt that produced the class Product (shortened, in German)
+PRODUCT_PROMPT = (
+    "Wir brauchen eine Klasse für ein Produkt. Sie soll einen Namen, einen Stückpreis "
+    "und eine Menge haben, die alle von außen gesetzt werden können. Außerdem braucht "
+    "sie einen TotalPrice, der nur lesbar ist. TotalPrice soll erst berechnet werden, "
+    "wenn das Produkt initialisiert wurde. Füge dafür bitte eine Methode Initialize() hinzu.")
+
+# Display names of the tests in Product/tests/Product.Tests/ProductTests.cs
+PRODUCT_TESTS = [
+    "Name, UnitPrice und Quantity können gesetzt werden",
+    "Lesen von TotalPrice vor Initialize() löst InvalidOperationException aus",
+    "TotalPrice wird nach dem Aufruf von Initialize() berechnet",
+    "TotalPrice wird aktualisiert, wenn sich UnitPrice oder Quantity ändert",
+]
+
 PRODUCT_KIND = "eine Ware"
 # Inputs and their constraints; the constraints appear one per click
 PRODUCT_INPUTS = [("Name", "nicht leer"), ("UnitPrice", "> 0"), ("Quantity", "> 0")]
 PRODUCT_SIDE = "TotalPrice wird nur für eine initialisierte Ware berechnet"
+
+
+def slide_product_prompt(prs):
+    """The example class as Claude wrote it: the prompt on the left, the public members
+    on the right, the names of the generated tests below."""
+    s = new_slide(prs, "Beispiel: Klasse Product")
+    ph = Inches(3.75)       # seven prompt lines
+    cw = Inches(4.65)       # the longest code line
+    pw = CW - GAP - cw
+
+    # Prompt card (left)
+    add_panel(s, M, TOP, pw, ph, CARD)
+    y = panel_header(s, M, TOP, pw, "PROMPT", MUTED, label_size=DIAGRAM, name_size=DIAGRAM)
+    add_text(s, M + PAD, y, pw - 2 * PAD, TOP + ph - y, PRODUCT_PROMPT, size=BODY, color=INK)
+
+    # Code panel (right), as high as the prompt card
+    cx = M + pw + GAP
+    add_panel(s, cx, TOP, cw, ph, CODE_BG)
+    add_text(s, cx + PAD, TOP + PAD, cw - 2 * PAD, Inches(0.4), "public class Product",
+             size=DIAGRAM, color=CODE_ACCENT, font=MONO_FONT, bold=True)
+    rows = [[(line, DIAGRAM, CODE_FG, MONO_FONT, False)] for line in PRODUCT_CODE]
+    add_rich(s, cx + PAD, y, cw - 2 * PAD, TOP + ph - PAD - y, rows, space_after=14)
+
+    # Generated tests (bottom): label on the left, one test name per line
+    ty = TOP + ph + Inches(0.2)
+    th = BOTTOM - ty
+    label_w, pad = Inches(1.4), Inches(0.15)
+    add_panel(s, M, ty, CW, th, CARD)
+    add_text(s, M + PAD, ty + pad, label_w, th - 2 * pad, "Generierte Tests", size=DIAGRAM,
+             color=MUTED, bold=True, anchor=MSO_ANCHOR.MIDDLE)
+    rows = [[(name, SMALL, INK, BODY_FONT, False)] for name in PRODUCT_TESTS]
+    add_rich(s, M + PAD + label_w, ty + pad, CW - 2 * PAD - label_w, th - 2 * pad, rows, space_after=2)
 
 
 def slide_product(prs):
@@ -1317,7 +1364,7 @@ def slide_summary(prs):
     appear_on_click(s, *takeaways)
 
 
-SLIDES = [slide_title, slide_goal, slide_product, slide_blank, slide_blank, slide_task, slide_integration, slide_result,
+SLIDES = [slide_title, slide_goal, slide_product_prompt, slide_product, slide_blank, slide_blank, slide_task, slide_integration, slide_result,
           slide_backlog, slide_classes, slide_reasons, slide_cohesion, slide_coupling, slide_coupling_eur, slide_why, slide_modularization,
           slide_classes_und, slide_refactor_task,
           slide_new_classes, slide_change_separator, slide_change_eur,

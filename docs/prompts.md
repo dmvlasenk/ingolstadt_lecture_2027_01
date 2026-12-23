@@ -377,3 +377,38 @@ i mean in c# you can define smlt liket [Fact Description="Properties can be set"
 ## 2026-12-23 20:23
 
 commit
+
+## 2026-12-23 20:24
+
+create a slide four exactly as slide 3
+
+## 2026-12-23 20:26
+
+on the slide 3 on the left place the promt (in german)
+We need a class for a product. It should have a name, a unit price and a quantity, all of which can be set from outside (use double for the numbers). It also needs a TotalPrice, which is read-only. Only default constructor. 
+
+TotalPrice should only be calculated once the product has been initialized, so please add an Initialize() method for that.
+
+## 2026-12-23 20:27
+
+did pu update?
+
+## 2026-12-23 20:32
+
+kannst du tests displayname auf deutsch übersetzen
+
+## 2026-12-23 20:33
+
+ich slide 3 präsentation geändert. nimm änderunge. füge die tests namen zum slide
+
+## 2026-12-23 20:38
+
+übernehmen änderungen
+
+## 2026-12-23 20:39
+
+verbessere formatierung
+
+## 2026-12-23 20:41
+
+commit
