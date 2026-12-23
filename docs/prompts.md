@@ -255,3 +255,12 @@ i changed contract presentation
 ## 2026-12-23 14:35
 
 commit
+
+## 2026-12-23 14:36
+
+[скриншот окна GitHub «Select an account»: Personal Access Token / dmvlasenk]
+как мне вызвать логаут у dmvlasenk чтобы больше не спрашивало
+
+## 2026-12-23 14:37
+
+коммить
