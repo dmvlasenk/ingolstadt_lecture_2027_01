@@ -337,3 +337,31 @@ product soultition should be a hello-world console application
 
 ## 2026-12-23
 commit
+
+## 2026-12-23
+
+We need a class for a product. It should have a name, a unit price and a quantity, all of which can be set from outside (use double for the numbers). It also needs a TotalPrice, which is read-only. Use only default constructor. 
+
+TotalPrice should only be calculated once the product has been initialized, so please add an Initialize() method for that.
+
+## 2026-12-23
+
+undo changes
+
+## 2026-12-23
+
+why i do not see opus 5.6 in the choice of models, but i see it in browser by claude.ai chats
+
+## 2026-12-23
+
+checkk if extension is up to date
+
+## 2026-12-23 20:13
+
+We need a class for a product. It should have a name, a unit price and a quantity, all of which can be set from outside (use double for the numbers). It also needs a TotalPrice, which is read-only. Only default constructor. 
+
+TotalPrice should only be calculated once the product has been initialized, so please add an Initialize() method for that.
+
+## 2026-12-23 20:14
+
+commit
