@@ -6,4 +6,4 @@ These add to the rules in `coding-principles.md`.
 - Domain types are immutable (`record`); use `decimal` for money.
 - Parse and format with `CultureInfo.InvariantCulture`.
 - Classes are `sealed` and `internal` unless there is a reason otherwise.
-- Run the tests with `dotnet test ShoppingList.slnx`.
+- Run the tests with `dotnet test ShoppingList/ShoppingList.slnx`.

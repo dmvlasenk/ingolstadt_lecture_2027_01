@@ -319,3 +319,15 @@ rename product in Good in source code (not in presentation)
 
 ## 2026-12-23
 commit
+
+## 2026-12-23
+move solution, tests and src into subfolder ShoppingList
+
+## 2026-12-23
+create in subfolder a readme and place all information about shopping list there
+
+## 2026-12-23
+create an empty c# solution in folder Prodcut
+
+## 2026-12-23
+commit

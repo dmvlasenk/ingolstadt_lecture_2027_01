@@ -113,7 +113,7 @@ def slide_task(prs):
 
 
 
-# Public members of src/ContractExample/Product.cs
+# Public members of ShoppingList/src/ContractExample/Good.cs
 PRODUCT_CODE = [
     "string Name { get; set; }",
     "double UnitPrice { get; set; }",
