@@ -216,3 +216,7 @@ add test/ create a product, initialize, should get an exception
 ## 2026-12-23 14:04
 
 commit
+
+## 2026-12-23 14:06
+
+вот репа: https://github.com/dmvlasenk/ingolstadt_lecture_2027_01.git. коммить все туда
