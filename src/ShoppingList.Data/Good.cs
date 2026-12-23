@@ -1,9 +1,9 @@
 namespace ShoppingList.Data;
 
 /// <summary>One item of the shopping list.</summary>
-public sealed record Product
+public sealed record Good
 {
-    private Product(string name, decimal unitPrice, decimal quantity, string unit)
+    private Good(string name, decimal unitPrice, decimal quantity, string unit)
     {
         Name = name;
         UnitPrice = unitPrice;
@@ -23,12 +23,12 @@ public sealed record Product
     /// <summary>Cost rounded to cents, so that the printed costs add up to the total.</summary>
     public decimal Cost => Math.Round(UnitPrice * Quantity, 2, MidpointRounding.AwayFromZero);
 
-    public static Product Create(string name, decimal unitPrice, decimal quantity, string unit)
+    public static Good Create(string name, decimal unitPrice, decimal quantity, string unit)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(name);
         ArgumentOutOfRangeException.ThrowIfNegative(unitPrice);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(quantity);
 
-        return new Product(name, unitPrice, quantity, unit);
+        return new Good(name, unitPrice, quantity, unit);
     }
 }

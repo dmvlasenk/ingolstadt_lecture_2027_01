@@ -1,13 +1,13 @@
 namespace ShoppingList.Data;
 
-/// <summary>The products to buy, in input order.</summary>
+/// <summary>The goods to buy, in input order.</summary>
 public sealed class ShoppingList
 {
-    private readonly List<Product> _products = [];
+    private readonly List<Good> _goods = [];
 
-    public IReadOnlyList<Product> Products => _products;
+    public IReadOnlyList<Good> Goods => _goods;
 
-    public decimal Total => _products.Sum(product => product.Cost);
+    public decimal Total => _goods.Sum(good => good.Cost);
 
-    public void Add(Product product) => _products.Add(product);
+    public void Add(Good good) => _goods.Add(good);
 }

@@ -28,9 +28,9 @@ public sealed class ShoppingListParser(TextReader input, TextWriter warnings)
                 continue;
             }
 
-            if (TryParseProduct(line, out var product, out var error))
+            if (TryParseGood(line, out var good, out var error))
             {
-                shoppingList.Add(product);
+                shoppingList.Add(good);
             }
             else
             {
@@ -43,12 +43,12 @@ public sealed class ShoppingListParser(TextReader input, TextWriter warnings)
         return shoppingList;
     }
 
-    private static bool TryParseProduct(
+    private static bool TryParseGood(
         string line,
-        [NotNullWhen(true)] out Product? product,
+        [NotNullWhen(true)] out Good? good,
         [NotNullWhen(false)] out string? error)
     {
-        product = null;
+        good = null;
         error = null;
 
         var fields = line.Split(',').Select(field => field.Trim()).ToArray();
@@ -79,7 +79,7 @@ public sealed class ShoppingListParser(TextReader input, TextWriter warnings)
             return false;
         }
 
-        product = Product.Create(name, unitPrice, quantity, unit);
+        good = Good.Create(name, unitPrice, quantity, unit);
         return true;
     }
 

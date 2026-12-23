@@ -1,12 +1,12 @@
 namespace ContractExample;
 
-/// <summary>A product with its price per unit and its quantity.</summary>
-public sealed class Product
+/// <summary>A good with its price per unit and its quantity.</summary>
+public sealed class Good
 {
     private bool _initialized;
     private double _totalPrice;
 
-    public Product()
+    public Good()
     {
     }
 

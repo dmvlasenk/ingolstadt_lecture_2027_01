@@ -313,3 +313,9 @@ change the sctructure of the silde. left - description: eine wahre, eingaben: Na
 
 ## 2026-12-23
 commit
+
+## 2026-12-23
+rename product in Good in source code (not in presentation)
+
+## 2026-12-23
+commit
