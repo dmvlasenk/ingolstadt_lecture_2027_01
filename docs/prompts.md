@@ -331,3 +331,9 @@ create an empty c# solution in folder Prodcut
 
 ## 2026-12-23
 commit
+
+## 2026-12-23
+product soultition should be a hello-world console application
+
+## 2026-12-23
+commit
