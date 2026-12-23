@@ -264,3 +264,31 @@ commit
 ## 2026-12-23 14:37
 
 коммить
+
+## 2026-12-23 14:41
+
+добавь слайд после второго с примером описанием prdoduct. что за класс, какие входы, какие выходы. открытый вопрос в конце - как вы думаете, какие ограничения на входные параметры. по маус-клику - квантити и юнитпрайс больше нуля,
+
+## 2026-12-23 14:43
+
+[Bild: Code-Panel von Folie 3] как эта запись выглядела бы в джаве? только ответь, ничего не меняй
+
+## 2026-12-23 14:55
+
+let TotalPrice generates error if object is not initilized
+
+## 2026-12-23 14:57
+
+can't we define a local variable _totalPrice? and do not have a setter for TotalPrice at all
+
+## 2026-12-23 14:58
+
+instead of => wirte if()
+
+## 2026-12-23 15:03
+
+in CheckInvariants make throw new InvalidOperationException("Invariant violated: UnitPrice > 0"); , etc.
+
+## 2026-12-23 15:05
+
+commit

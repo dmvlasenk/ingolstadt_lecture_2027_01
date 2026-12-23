@@ -10,7 +10,6 @@ public sealed class ProductTests
         Assert.Equal("", product.Name);
         Assert.Equal(0, product.UnitPrice);
         Assert.Equal(0, product.Quantity);
-        Assert.Equal(0, product.TotalPrice);
     }
 
     [Fact]
@@ -55,19 +54,31 @@ public sealed class ProductTests
     }
 
     [Fact]
-    public void Initialize_WithoutValues_Throws()
+    public void Initialize_WithoutValues_ReportsTheViolatedInvariant()
     {
         var product = new Product();
 
-        Assert.Throws<ArgumentOutOfRangeException>(() => product.Initialize());
+        var error = Assert.Throws<InvalidOperationException>(() => product.Initialize());
+
+        Assert.Equal("Invariant violated: UnitPrice > 0", error.Message);
     }
 
     [Fact]
-    public void BeforeInitialization_TheTotalPriceIsNotCalculated()
+    public void Initialize_WithoutQuantity_ReportsTheViolatedInvariant()
+    {
+        var product = new Product { UnitPrice = 2 };
+
+        var error = Assert.Throws<InvalidOperationException>(() => product.Initialize());
+
+        Assert.Equal("Invariant violated: Quantity > 0", error.Message);
+    }
+
+    [Fact]
+    public void BeforeInitialization_ReadingTheTotalPriceThrows()
     {
         var product = new Product { UnitPrice = 2, Quantity = 3 };
 
-        Assert.Equal(0, product.TotalPrice);
+        Assert.Throws<InvalidOperationException>(() => product.TotalPrice);
     }
 
     [Fact]

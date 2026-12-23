@@ -4,6 +4,7 @@ namespace ContractExample;
 public sealed class Product
 {
     private bool _initialized;
+    private double _totalPrice;
 
     public Product()
     {
@@ -35,8 +36,20 @@ public sealed class Product
         }
     }
 
-    /// <summary>The unit price times the quantity; 0 until <see cref="Initialize"/> is called.</summary>
-    public double TotalPrice { get; private set; }
+    /// <summary>The unit price times the quantity.</summary>
+    /// <exception cref="InvalidOperationException"><see cref="Initialize"/> has not been called.</exception>
+    public double TotalPrice
+    {
+        get
+        {
+            if (!_initialized)
+            {
+                throw new InvalidOperationException($"Call {nameof(Initialize)} before reading {nameof(TotalPrice)}.");
+            }
+
+            return _totalPrice;
+        }
+    }
 
     /// <summary>Calculates the total price and keeps it up to date from now on.</summary>
     public void Initialize()
@@ -52,7 +65,7 @@ public sealed class Product
             return;
         }
 
-        TotalPrice = UnitPrice * Quantity;
+        _totalPrice = UnitPrice * Quantity;
         CheckInvariants();
     }
 
@@ -62,8 +75,17 @@ public sealed class Product
         {
             return;
         }
-        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(UnitPrice);
-        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(Quantity);
-        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(TotalPrice);
+        if (!(UnitPrice > 0))
+        {
+            throw new InvalidOperationException("Invariant violated: UnitPrice > 0");
+        }
+        if (!(Quantity > 0))
+        {
+            throw new InvalidOperationException("Invariant violated: Quantity > 0");
+        }
+        if (!(_totalPrice > 0))
+        {
+            throw new InvalidOperationException("Invariant violated: TotalPrice > 0");
+        }
     }
 }

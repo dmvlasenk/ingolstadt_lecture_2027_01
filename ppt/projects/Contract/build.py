@@ -113,6 +113,64 @@ def slide_task(prs):
 
 
 
+# Public members of src/ContractExample/Product.cs
+PRODUCT_CODE = [
+    "string Name { get; set; }",
+    "double UnitPrice { get; set; }",
+    "double Quantity { get; set; }",
+    "double TotalPrice { get; }",
+    "void Initialize();",
+]
+
+PRODUCT_IO = [
+    ("Klasse", "ein Artikel der Einkaufsliste"),
+    ("Eingaben", "Name, UnitPrice, Quantity"),
+    ("Ausgabe", "TotalPrice = UnitPrice · Quantity, berechnet von Initialize()"),
+]
+
+
+def slide_product(prs):
+    """The example class: its public members on a code panel, next to them what the
+    class is, its inputs and its output; below the open question about the inputs,
+    on click the answer."""
+    s = new_slide(prs, "Beispiel: Klasse Product")
+    msg_h, ah = STRATEGY_SHORT_H, Inches(1.0)
+    ph = BOTTOM - ah - GAP - msg_h - GAP - TOP
+
+    # Code panel (left)
+    cw = Inches(6.4)
+    add_panel(s, M, TOP, cw, ph, CODE_BG)
+    add_text(s, M + PAD, TOP + PAD, cw - 2 * PAD, Inches(0.4), "public sealed class Product", size=DIAGRAM,
+             color=CODE_ACCENT, font=MONO_FONT, bold=True)
+    y = TOP + PAD + HEADER
+    code_lines(s, M + PAD, y, cw - 2 * PAD, TOP + ph - PAD - y, PRODUCT_CODE, size=DIAGRAM)
+
+    # Description card (right)
+    dx = M + cw + GAP
+    dw = M + CW - dx
+    add_panel(s, dx, TOP, dw, ph, CARD)
+    rows = []
+    for label, text in PRODUCT_IO:
+        rows.append([(label, DIAGRAM, ACCENT, BODY_FONT, True)])
+        rows.append([(text, BODY, INK, BODY_FONT, False)])
+    add_rich(s, dx + PAD, TOP + PAD, dw - 2 * PAD, ph - 2 * PAD, rows, space_after=6)
+
+    # Bottom: the open question, below it on click the answer
+    qy = BOTTOM - ah - GAP - msg_h
+    add_panel(s, M, qy, CW, msg_h, CARD)
+    add_text(s, M + PAD, qy, CW - 2 * PAD, msg_h,
+             "Welche Einschränkungen gelten Ihrer Meinung nach für die Eingaben?",
+             size=BODY, color=INK, bold=True, anchor=MSO_ANCHOR.MIDDLE)
+    ay = BOTTOM - ah
+    panel = add_panel(s, M, ay, CW, ah, RED_BG)
+    text = add_text(s, M, ay, CW, ah, "Quantity > 0  und  UnitPrice > 0", size=TITLE,
+                    color=HL_TEXT, font=MONO_FONT, bold=True, anchor=MSO_ANCHOR.MIDDLE,
+                    align=PP_ALIGN.CENTER)
+    answer = s.shapes.add_group_shape([panel, text])
+    answer.name = "Answer"
+    appear_on_click(s, answer)
+
+
 COMMAND = "bill.exe Input.txt Output.txt"
 
 # Real output of the command above (exit code 0), captured from the Release build.
@@ -1252,7 +1310,7 @@ def slide_summary(prs):
     appear_on_click(s, *takeaways)
 
 
-SLIDES = [slide_title, slide_goal, slide_blank, slide_blank, slide_task, slide_integration, slide_result,
+SLIDES = [slide_title, slide_goal, slide_product, slide_blank, slide_blank, slide_task, slide_integration, slide_result,
           slide_backlog, slide_classes, slide_reasons, slide_cohesion, slide_coupling, slide_coupling_eur, slide_why, slide_modularization,
           slide_classes_und, slide_refactor_task,
           slide_new_classes, slide_change_separator, slide_change_eur,
