@@ -9,6 +9,9 @@ internal sealed class Product
 
     public double Quantity { get; set; }
 
+    /// <summary>Whether <see cref="Initialize"/> has been called.</summary>
+    public bool IsInitialized => _initialized;
+
     /// <summary>The unit price times the quantity.</summary>
     /// <exception cref="InvalidOperationException"><see cref="Initialize"/> has not been called.</exception>
     public double TotalPrice => _initialized

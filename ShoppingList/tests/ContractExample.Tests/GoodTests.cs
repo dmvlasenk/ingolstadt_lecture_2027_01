@@ -117,4 +117,26 @@ public sealed class GoodTests
         good.Quantity = 5;
         Assert.Equal(20, good.TotalPrice);
     }
+
+    [Fact]
+    public void IsInitialized_IsTrueOnlyAfterInitialize()
+    {
+        var good = new Good { Name = "Milk", UnitPrice = 2, Quantity = 3 };
+        Assert.False(good.IsInitialized);
+
+        good.Initialize();
+
+        Assert.True(good.IsInitialized);
+    }
+
+    [Fact]
+    public void FailedInitialize_LeavesTheGoodUninitialized()
+    {
+        var good = new Good { UnitPrice = 2, Quantity = 3 };
+
+        Assert.Throws<InvalidOperationException>(() => good.Initialize());
+
+        Assert.False(good.IsInitialized);
+        Assert.Throws<InvalidOperationException>(() => good.TotalPrice);
+    }
 }

@@ -129,6 +129,16 @@ PRODUCT_PROMPT = (
     "sie einen TotalPrice, der nur lesbar ist. TotalPrice soll erst berechnet werden, "
     "wenn das Produkt initialisiert wurde. Füge dafür bitte eine Methode Initialize() hinzu.")
 
+# The same prompt with IsInitialized, one requirement per line: (member, requirement)
+PRODUCT_PROMPT_INTRO = "Wir brauchen eine Klasse für ein Produkt:"
+PRODUCT_REQUIREMENTS = [
+    ("Name, Stückpreis, Menge: ", "von außen setzbar"),
+    ("TotalPrice: ", "nur lesbar, wird erst berechnet, wenn das Produkt initialisiert ist"),
+    ("Initialize(): ", "initialisiert das Produkt"),
+    ("IsInitialized: ", "nur lesbar, zeigt, ob das Produkt initialisiert ist"),
+]
+PRODUCT_CODE_INITIALIZED = PRODUCT_CODE[:-1] + ["bool IsInitialized { get; }"] + PRODUCT_CODE[-1:]
+
 # Display names of the tests in Product/tests/Product.Tests/ProductTests.cs
 PRODUCT_TESTS = [
     "Name, UnitPrice und Quantity können gesetzt werden",
@@ -137,13 +147,36 @@ PRODUCT_TESTS = [
     "TotalPrice wird aktualisiert, wenn sich UnitPrice oder Quantity ändert",
 ]
 
-PRODUCT_KIND = "eine Ware"
 # Inputs and their constraints; the constraints appear one per click
 PRODUCT_INPUTS = [("Name", "nicht leer"), ("UnitPrice", "> 0"), ("Quantity", "> 0")]
-PRODUCT_SIDE = "TotalPrice wird nur für eine initialisierte Ware berechnet"
 
 
 def slide_product_prompt(prs):
+    """The example class as Claude wrote it: the prompt on the left, one requirement per
+    line, the public members with IsInitialized on the right."""
+    s = new_slide(prs, "Beispiel: Klasse Product")
+    ph = Inches(4.75)
+    cw = Inches(4.65)       # the longest code line
+    pw = CW - GAP - cw
+
+    # Prompt card (left)
+    add_panel(s, M, TOP, pw, ph, CARD)
+    y = panel_header(s, M, TOP, pw, "PROMPT", MUTED, label_size=DIAGRAM, name_size=DIAGRAM)
+    rows = [[(PRODUCT_PROMPT_INTRO, BODY, INK, BODY_FONT, False)]]
+    rows += [[(member, BODY, ACCENT, BODY_FONT, True), (text, BODY, INK, BODY_FONT, False)]
+             for member, text in PRODUCT_REQUIREMENTS]
+    add_rich(s, M + PAD, y, pw - 2 * PAD, TOP + ph - PAD - y, rows, space_after=12)
+
+    # Code panel (right)
+    cx = M + pw + GAP
+    add_panel(s, cx, TOP, cw, ph, CODE_BG)
+    add_text(s, cx + PAD, TOP + PAD, cw - 2 * PAD, Inches(0.4), "public class Product",
+             size=DIAGRAM, color=CODE_ACCENT, font=MONO_FONT, bold=True)
+    rows = [[(line, DIAGRAM, CODE_FG, MONO_FONT, False)] for line in PRODUCT_CODE_INITIALIZED]
+    add_rich(s, cx + PAD, y, cw - 2 * PAD, TOP + ph - PAD - y, rows, space_after=18)
+
+
+def slide_product_tests(prs):
     """The example class as Claude wrote it: the prompt on the left, the public members
     on the right, the names of the generated tests below."""
     s = new_slide(prs, "Beispiel: Klasse Product")
@@ -176,51 +209,36 @@ def slide_product_prompt(prs):
 
 
 def slide_product(prs):
-    """The example class: on the left what the class is, its inputs and the side
-    condition, on the right its public members on a code panel; below the question
-    about the inputs. Each click shows the constraint of the next input."""
-    s = new_slide(prs, "Beispiel: Klasse Product")
-    msg_h = STRATEGY_SHORT_H
-    ph = BOTTOM - msg_h - GAP - TOP
-    label_h, line_h, sep = Inches(0.4), Inches(0.5), Inches(0.12)
+    """The constraints on the inputs: on the left the public members on a code panel, on
+    the right each input level with its code line; each click shows the constraint of the
+    next input."""
+    s = new_slide(prs, "Einschränkungen für die Eingaben")
+    ph = Inches(4.0)
+    cw = Inches(5.3)        # the longest code line
+    space = 24              # points between the code lines
+    pitch = Pt(DIAGRAM * 1.172 + space)  # Consolas line height plus the space
+    y = TOP + PAD + Inches(0.65)
+    ty = y - Pt(5.5)        # larger text on the baseline of its code line
 
-    # Code panel (right)
-    cw = Inches(6.4)
-    cx = M + CW - cw
-    add_panel(s, cx, TOP, cw, ph, CODE_BG)
-    add_text(s, cx + PAD, TOP + PAD, cw - 2 * PAD, Inches(0.4), "public sealed class Product", size=DIAGRAM,
+    # Code panel (left)
+    add_panel(s, M, TOP, cw, ph, CODE_BG)
+    add_text(s, M + PAD, TOP + PAD, cw - 2 * PAD, Inches(0.45), "public class Product", size=DIAGRAM,
              color=CODE_ACCENT, font=MONO_FONT, bold=True)
-    y = TOP + PAD + HEADER
-    code_lines(s, cx + PAD, y, cw - 2 * PAD, TOP + ph - PAD - y, PRODUCT_CODE, size=DIAGRAM)
+    rows = [[(f"{i}  ", DIAGRAM, CODE_DIM, MONO_FONT, False), (line, DIAGRAM, CODE_FG, MONO_FONT, False)]
+            for i, line in enumerate(PRODUCT_CODE, 1)]
+    add_rich(s, M + PAD, y, cw - 2 * PAD, TOP + ph - PAD - y, rows, space_after=space)
 
-    # Description card (left)
-    dw = cx - GAP - M
-    add_panel(s, M, TOP, dw, ph, CARD)
-    x, w = M + PAD, dw - 2 * PAD
-
-    def label(y, text):
-        add_text(s, x, y, w, label_h, text, size=DIAGRAM, color=ACCENT, bold=True)
-        return y + label_h
-
-    y = label(TOP + PAD, "Klasse")
-    add_text(s, x, y, w, line_h, PRODUCT_KIND, size=BODY, color=INK)
-    y = label(y + line_h + sep, "Eingaben")
-    name_w = Inches(1.45)
+    # Card with the inputs (right)
+    dx = M + cw + GAP
+    dw = M + CW - dx
+    add_panel(s, dx, TOP, dw, ph, CARD)
+    x, w, name_w = dx + PAD, dw - 2 * PAD, Inches(1.6)
+    add_text(s, x, TOP + PAD, w, Inches(0.45), "Eingaben", size=DIAGRAM, color=ACCENT, bold=True)
     constraints = []
-    for name, constraint in PRODUCT_INPUTS:
-        add_text(s, x, y, name_w, line_h, name, size=BODY, color=INK)
-        constraints.append(add_text(s, x + name_w, y, w - name_w, line_h, constraint,
-                                    size=BODY, color=ACCENT, bold=True))
-        y += line_h
-    y = label(y + sep, "Nebenbedingungen")
-    add_text(s, x, y, w, TOP + ph - PAD - y, PRODUCT_SIDE, size=BODY, color=INK)
-
-    # Bottom: the question about the inputs
-    qy = BOTTOM - msg_h
-    add_panel(s, M, qy, CW, msg_h, CARD)
-    add_text(s, M + PAD, qy, CW - 2 * PAD, msg_h,
-             "Welche Einschränkungen gelten Ihrer Meinung nach für die Eingaben?",
-             size=BODY, color=INK, bold=True, anchor=MSO_ANCHOR.MIDDLE)
+    for i, (name, constraint) in enumerate(PRODUCT_INPUTS):
+        add_text(s, x, ty + i * pitch, name_w, Inches(0.45), name, size=BODY, color=INK)
+        constraints.append(add_text(s, x + name_w, ty + i * pitch, w - name_w, Inches(0.45),
+                                    constraint, size=BODY, color=ACCENT, bold=True))
 
     appear_on_click(s, *constraints)
 
@@ -1369,7 +1387,7 @@ SLIDES = [slide_title, slide_goal, slide_product_prompt, slide_product, slide_bl
           slide_classes_und, slide_refactor_task,
           slide_new_classes, slide_change_separator, slide_change_eur,
           slide_change_whitespace, slide_summary, slide_blank,
-          slide_tests]  # backup
+          slide_tests, slide_product_tests]  # backup
 
 
 if __name__ == "__main__":

@@ -45,6 +45,9 @@ public sealed class Good
         }
     }
 
+    /// <summary>Whether <see cref="Initialize"/> has completed successfully.</summary>
+    public bool IsInitialized => _initialized;
+
     /// <summary>The unit price times the quantity.</summary>
     /// <exception cref="InvalidOperationException"><see cref="Initialize"/> has not been called.</exception>
     public double TotalPrice
@@ -64,7 +67,15 @@ public sealed class Good
     public void Initialize()
     {
         _initialized = true;
-        RecalculateTotalPrice();
+        try
+        {
+            RecalculateTotalPrice();
+        }
+        catch
+        {
+            _initialized = false;
+            throw;
+        }
     }
 
     private void RecalculateTotalPrice()

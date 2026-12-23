@@ -44,4 +44,15 @@ public sealed class ProductTests
         product.Quantity = 5;
         Assert.Equal(20, product.TotalPrice);
     }
+
+    [Fact(DisplayName = "IsInitialized ist erst nach dem Aufruf von Initialize() true")]
+    public void IsInitialized_IsTrueOnlyAfterInitialize()
+    {
+        var product = new Product { Name = "Milk", UnitPrice = 2, Quantity = 3 };
+        Assert.False(product.IsInitialized);
+
+        product.Initialize();
+
+        Assert.True(product.IsInitialized);
+    }
 }

@@ -412,3 +412,37 @@ verbessere formatierung
 ## 2026-12-23 20:41
 
 commit
+
+## 2026-12-23 20:55
+
+add property IsInitialized
+
+## 2026-12-23 20:56
+
+add property isInitilalized, but use _initialized internaly. no setter!
+
+## 2026-12-23 20:58
+
+i have updated slide 4
+
+## 2026-12-23 20:59
+
+yes
+
+## 2026-12-23 21:00
+
+create copy of slide 3. on the slide 3 add in Prompt and in code inffo about IsInitialized
+[Request interrupted by user]
+create copy of slide 3. on the slide 3 add in Prompt and in code inffo about IsInitialized. delete tests from slide 3
+
+## 2026-12-23 21:02
+
+code should be always with 18 size writenn as on other slides! Bring structure in Prompt:
+
+## 2026-12-23 21:04
+
+move slide 4 into backup
+
+## 2026-12-23 21:04
+
+commit
