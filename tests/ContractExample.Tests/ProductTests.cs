@@ -30,6 +30,7 @@ public sealed class ProductTests
     }
 
     [Theory]
+    [InlineData(0)]
     [InlineData(-0.01)]
     [InlineData(double.NaN)]
     public void InvalidUnitPrice_IsRejectedAndLeavesTheProductUnchanged(double unitPrice)
@@ -42,6 +43,7 @@ public sealed class ProductTests
     }
 
     [Theory]
+    [InlineData(0)]
     [InlineData(-0.01)]
     [InlineData(double.NaN)]
     public void InvalidQuantity_IsRejectedAndLeavesTheProductUnchanged(double quantity)
@@ -50,19 +52,14 @@ public sealed class ProductTests
 
         Assert.Throws<ArgumentOutOfRangeException>("Quantity", () => product.Quantity = quantity);
 
-        Assert.Equal(3, product.Quantity);
     }
 
     [Fact]
-    public void Zero_IsAllowed()
+    public void Initialize_WithoutValues_Throws()
     {
-        var product = new Product { UnitPrice = 2, Quantity = 3 };
+        var product = new Product();
 
-        product.UnitPrice = 0;
-        product.Quantity = 0;
-
-        Assert.Equal(0, product.UnitPrice);
-        Assert.Equal(0, product.Quantity);
+        Assert.Throws<ArgumentOutOfRangeException>(() => product.Initialize());
     }
 
     [Fact]

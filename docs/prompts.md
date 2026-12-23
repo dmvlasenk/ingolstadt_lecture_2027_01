@@ -204,3 +204,15 @@ please write down names of the tests
 ## 2026-12-23 13:50
 
 commit
+
+## 2026-12-23 13:58
+
+UnitPrice and Quatinty and TotalPrice should be positive instead of non-negative
+
+## 2026-12-23 14:01
+
+add test/ create a product, initialize, should get an exception
+
+## 2026-12-23 14:04
+
+commit

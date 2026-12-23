@@ -11,25 +11,25 @@ public sealed class Product
 
     public string Name { get; set; } = "";
 
-    /// <exception cref="ArgumentOutOfRangeException">The value is negative.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">The value is negative or zero.</exception>
     public double UnitPrice
     {
         get;
         set
         {
-            ArgumentOutOfRangeException.ThrowIfNegative(value, nameof(UnitPrice));
+            ArgumentOutOfRangeException.ThrowIfNegativeOrZero(value, nameof(UnitPrice));
             field = value;
             RecalculateTotalPrice();
         }
     }
 
-    /// <exception cref="ArgumentOutOfRangeException">The value is negative.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">The value is negative or zero.</exception>
     public double Quantity
     {
         get;
         set
         {
-            ArgumentOutOfRangeException.ThrowIfNegative(value, nameof(Quantity));
+            ArgumentOutOfRangeException.ThrowIfNegativeOrZero(value, nameof(Quantity));
             field = value;
             RecalculateTotalPrice();
         }
@@ -58,8 +58,12 @@ public sealed class Product
 
     private void CheckInvariants()
     {
-        ArgumentOutOfRangeException.ThrowIfNegative(UnitPrice);
-        ArgumentOutOfRangeException.ThrowIfNegative(Quantity);
-        ArgumentOutOfRangeException.ThrowIfNegative(TotalPrice);
+        if (!_initialized)
+        {
+            return;
+        }
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(UnitPrice);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(Quantity);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(TotalPrice);
     }
 }
