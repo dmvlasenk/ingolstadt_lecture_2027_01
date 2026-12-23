@@ -220,3 +220,38 @@ commit
 ## 2026-12-23 14:06
 
 вот репа: https://github.com/dmvlasenk/ingolstadt_lecture_2027_01.git. коммить все туда
+
+## 2026-12-23 14:10
+
+посмотри на структуру скриптов для презенташек и где сидят презенташки 
+d:\sync\Dmitry_Soft\probevorlesungen\2026_12_münchen\.. 
+
+перейми сюда.
+
+## 2026-12-23 14:12
+
+я сделал папку probe_vorlesung
+
+## 2026-12-23 14:14
+
+rename project instead of modularization to Contract
+
+## 2026-12-23 14:15
+
+second project should be Architecture
+
+## 2026-12-23 14:28
+
+i changed contract presentation
+
+## 2026-12-23 14:30
+
+почему скриншотов нет. каждый раз когда поправляешь, я хочу аплейтт скриншотов
+
+## 2026-12-23 14:32
+
+слайд 3 переведи и поменяй местами со вторым
+
+## 2026-12-23 14:35
+
+commit

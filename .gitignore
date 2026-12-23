@@ -485,3 +485,10 @@ $RECYCLE.BIN/
 
 # Vim temporary swap files
 *.swp
+
+# Deck backups (ppt/projects/<deck>/build.py) and slide previews (ppt/scripts/render_slides.ps1)
+ppt/projects/*/backup/
+ppt/projects/*/preview/
+
+# Scratch folder
+temp/

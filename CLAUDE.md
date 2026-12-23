@@ -10,3 +10,12 @@
 
 - Коммитим всегда в ветку `main`, отдельные ветки не создаём.
 - Когда пользователь говорит «коммитить» (закоммить, коммит и т.п.), сразу делать и коммит, и `git push` в удалённый репозиторий (`origin main`).
+
+## Презентации
+
+- Каждый раз после пересборки презентации (`ppt/projects/<deck>/build.py` с `--all`, `--slide`, `--insert`, `--delete`, `--move`) публиковать её:
+  `python ppt/scripts/publish.py "c:\Users\Dmitry\Google Drive\cv_bewerbung\current\2026_10_ingolstadt\probe_vorlesung" --deck <deck>`
+- Если копия заблокирована (открыта в PowerPoint), сообщить об этом пользователю.
+- Каждый раз после любого изменения презентации (пересборка, перенос ручных правок в `build.py`, изменение `deck_style.py`) обновлять скриншоты слайдов:
+  `powershell -ExecutionPolicy Bypass -File ppt/scripts/render_slides.ps1 -Deck <deck>`
+  (при изменении `deck_style.py` — для всех презентаций).
