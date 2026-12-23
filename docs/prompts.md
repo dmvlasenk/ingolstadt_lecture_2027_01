@@ -365,3 +365,15 @@ TotalPrice should only be calculated once the product has been initialized, so p
 ## 2026-12-23 20:14
 
 commit
+
+## 2026-12-23 20:16
+
+set readable names for tests
+
+## 2026-12-23 20:17
+
+i mean in c# you can define smlt liket [Fact Description="Properties can be set"]
+
+## 2026-12-23 20:23
+
+commit
