@@ -226,7 +226,7 @@ def slide_product(prs):
     """The constraints: on the left the public members on a code panel, on the right
     the inputs, each level with its code line, and the outputs; below the question where
     the checks belong. Each click shows the next constraint, the last one the answer."""
-    s = new_slide(prs, "Einschränkungen für die Eingaben")
+    s = new_slide(prs, "Einschränkungen für Ein- und Ausgaben")
     ph = Inches(3.85)
     space = 15              # points between the code lines
     pitch = Pt(DIAGRAM * 1.172 + space)  # Consolas line height plus the space

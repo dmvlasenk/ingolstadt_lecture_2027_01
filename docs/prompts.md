@@ -471,3 +471,11 @@ mach augaben unter ausgaben in gleichen block
 ## 2026-12-23 21:14
 
 commit
+
+## 2026-12-23 21:15
+
+ändere titel
+
+## 2026-12-23 21:16
+
+commit
