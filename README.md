@@ -5,6 +5,7 @@ Slide decks for the trial lecture and the C# example program used in them.
 | Path | Content |
 |---|---|
 | `ShoppingList` | The example program: a shopping list that prints an invoice; see [ShoppingList/README.md](ShoppingList/README.md) |
+| `Product` | A small class example for the Design by Contract slides; see [Product/README.md](Product/README.md) |
 | `ppt` | Slide decks (one folder per deck) and the scripts that build and preview them |
 | `.claude/rules` | Coding rules: SOLID, modules, tests, C# conventions |
 | `.editorconfig` | Code style for the whole repository |
@@ -17,7 +18,8 @@ Every deck lives in its own folder `ppt/projects/<deck>/`, so several decks can 
 ppt/scripts/deck_style.py              shared style: palette, fonts, sizes, layout grid, drawing helpers
 ppt/scripts/deck_cli.py                shared command line: --slide, --insert, --delete, --all, --preview, backups
 ppt/scripts/render_slides.ps1          slide previews for one deck
-ppt/scripts/publish.py                 copies the decks into another folder
+ppt/scripts/publish.py                 copies the decks to Google Drive
+ppt/tests/                             tests of the scripts
 ppt/projects/<deck>/build.py           the slides of this deck
 ppt/projects/<deck>/<deck>.pptx        the generated deck
 ppt/projects/<deck>/backup/            copies made before every write (not in git)
@@ -77,15 +79,25 @@ powershell -ExecutionPolicy Bypass -File ppt/scripts/render_slides.ps1 -Deck $pr
 
 ### Publishing the decks
 
-`ppt/scripts/publish.py <folder>` copies `ppt/projects/<deck>/<deck>.pptx` into `<folder>`
-(the folder must exist). Copies keep the deck's file name and overwrite older ones.
+`ppt/scripts/publish.py` copies `ppt/projects/<deck>/<deck>.pptx` into
+`cv_bewerbung\current\2026_10_ingolstadt\probe_vorlesung` below the local Google Drive folder
+(the target folder must exist). The Google Drive folder is read from the environment variable
+`GOOGLE_DRIVE`; the script stops with an error if it is not set. Set it once per machine,
+then restart the terminal (and VS Code):
+
+```powershell
+[Environment]::SetEnvironmentVariable("GOOGLE_DRIVE", "c:\Users\<user>\Meine Ablage\", "User")
+```
+
+Copies keep the deck's file name and overwrite older ones.
 Without `--deck` every deck is copied:
 
 ```powershell
-$dest = "c:\Users\Dmitry\Google Drive\cv_bewerbung\current\2026_10_ingolstadt\probe_vorlesung"
-python ppt/scripts/publish.py $dest                         # all decks
-python ppt/scripts/publish.py $dest --deck $project         # one deck
-python ppt/scripts/publish.py $dest --deck Contract Architecture
+python ppt/scripts/publish.py                         # all decks
+python ppt/scripts/publish.py --deck $project         # one deck
+python ppt/scripts/publish.py --deck Contract Architecture
 ```
 
 A copy that is open in PowerPoint is locked: close it and run the script again.
+
+Tests: `python -m unittest discover -s ppt/tests`

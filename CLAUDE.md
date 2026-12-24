@@ -14,7 +14,8 @@
 ## Презентации
 
 - Каждый раз после пересборки презентации (`ppt/projects/<deck>/build.py` с `--all`, `--slide`, `--insert`, `--delete`, `--move`) публиковать её:
-  `python ppt/scripts/publish.py "c:\Users\Dmitry\Google Drive\cv_bewerbung\current\2026_10_ingolstadt\probe_vorlesung" --deck <deck>`
+  `python ppt/scripts/publish.py --deck <deck>`
+- Папка Google Drive берётся из переменной среды `GOOGLE_DRIVE`. Если скрипт сообщает, что она не задана, сказать об этом пользователю, путь не угадывать.
 - Если копия заблокирована (открыта в PowerPoint), сообщить об этом пользователю.
 - Каждый раз после любого изменения презентации (пересборка, перенос ручных правок в `build.py`, изменение `deck_style.py`) обновлять скриншоты слайдов:
   `powershell -ExecutionPolicy Bypass -File ppt/scripts/render_slides.ps1 -Deck <deck>`
