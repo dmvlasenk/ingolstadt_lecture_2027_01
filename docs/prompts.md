@@ -491,3 +491,37 @@ commit
 ## 2026-12-24 13:27
 
 коммить
+
+## 2026-12-24 13:29
+
+python not found by 
+python ppt/projects/$project/build.py
+
+## 2026-12-24 13:33
+
+сделай вместо захардкоженного пути переменную среды значение которой должно быть на этой машине
+"c:\Users\Marina\Meine Ablage\" . скрипт должен ее искать, если ее нет - ругаться
+
+## 2026-12-24 13:37
+
+i have c# solution, install needed extensions for vscode
+
+## 2026-12-24 13:39
+
+yes, install the .NET 11 SDK
+
+## 2026-12-24 13:45
+
+can i see the names of all tests by call dotnet test ShoppingList.slnx
+
+## 2026-12-24 13:46
+
+crate similar readme for product solution
+
+## 2026-12-24 13:46
+
+yes
+
+## 2026-12-24 13:49
+
+commit
