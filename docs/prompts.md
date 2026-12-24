@@ -601,3 +601,11 @@ do not create a new class, create product object directly in program.cs
 ## 2026-12-24 15:01:17
 
 commit
+
+## 2026-12-24 16:33:26
+
+i want that in output will stay "Total Price " with Product name
+
+## 2026-12-24 16:34:03
+
+commit

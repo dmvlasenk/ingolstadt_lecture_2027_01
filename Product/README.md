@@ -48,7 +48,7 @@ dotnet run --project src/Product
 Name: Milk
 Unit price: 2.5
 Quantity: 3
-Total price: 7.5
+Total Price Milk: 7.5
 ```
 
 Numbers use a decimal point. If an input is not a number, the program asks again.

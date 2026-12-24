@@ -9,7 +9,7 @@ var product = new Product
 
 product.Initialize();
 
-Console.WriteLine(string.Create(CultureInfo.InvariantCulture, $"Total price: {product.TotalPrice:G15}"));
+Console.WriteLine(string.Create(CultureInfo.InvariantCulture, $"Total Price {product.Name}: {product.TotalPrice:G15}"));
 
 static string ReadText(string prompt)
 {
