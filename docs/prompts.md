@@ -633,3 +633,23 @@ i closed pptx
 ## 2026-12-24 16:44:37
 
 commit
+
+## 2026-12-24 16:46:51
+
+delete promt. change product code and tests
+
+## 2026-12-24 16:47:29
+
+dritte test soll gelöscht werden
+
+## 2026-12-24 16:49:05
+
+brauche noch block für program.cs, das generirt product objekt und seztt werte und liest totalprice
+
+## 2026-12-24 16:56:22
+
+instead readtext, readnumber  schreib "..."
+
+## 2026-12-24 16:57:21
+
+commit

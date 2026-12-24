@@ -131,17 +131,9 @@ PRODUCT_PROMPT = (
     "sie einen TotalPrice, der nur lesbar ist. TotalPrice soll erst berechnet werden, "
     "wenn das Produkt initialisiert wurde. Füge dafür bitte eine Methode Initialize() hinzu.")
 
-# The same prompt with IsInitialized, one requirement per line: (member, requirement)
-PRODUCT_PROMPT_INTRO = "Wir brauchen eine Klasse für ein Produkt:"
-PRODUCT_REQUIREMENTS = [
-    ("Name, Stückpreis, Menge: ", "von außen setzbar"),
-    ("TotalPrice: ", "nur lesbar, wird erst berechnet, wenn das Produkt initialisiert ist"),
-    ("Initialize(): ", "initialisiert das Produkt"),
-    ("IsInitialized: ", "nur lesbar, zeigt, ob das Produkt initialisiert ist"),
-]
 PRODUCT_CODE_INITIALIZED = PRODUCT_CODE[:-1] + ["bool IsInitialized { get; }"] + PRODUCT_CODE[-1:]
 
-# Display names of the tests in Product/tests/Product.Tests/ProductTests.cs
+# Tests of the version with Initialize(), on the backup slide
 PRODUCT_TESTS = [
     "Name, UnitPrice und Quantity können gesetzt werden",
     "Lesen von TotalPrice vor Initialize() löst InvalidOperationException aus",
@@ -149,11 +141,31 @@ PRODUCT_TESTS = [
     "TotalPrice wird aktualisiert, wenn sich UnitPrice oder Quantity ändert",
 ]
 
-# The tests shown together with IsInitialized
-PRODUCT_TESTS_INITIALIZED = [
-    PRODUCT_TESTS[0],
-    PRODUCT_TESTS[3],
-    "IsInitialized ist erst nach dem Aufruf von Initialize() true",
+# Product/src/Product/Product.cs without comments and blank lines
+PRODUCT_CLASS = [
+    "public class Product",
+    "{",
+    "    public string Name { get; set; } = \"\";",
+    "    public double UnitPrice { get; set; }",
+    "    public double Quantity { get; set; }",
+    "    public double TotalPrice => UnitPrice * Quantity;",
+    "}",
+]
+
+# Product/src/Product/Program.cs, shortened: one statement per value, "..." for reading it,
+# without the culture
+PRODUCT_PROGRAM = [
+    'var product = new Product();',
+    'product.Name = ...;',
+    'product.UnitPrice = ...;',
+    'product.Quantity = ...;',
+    'Console.WriteLine($"Total Price {product.Name}: {product.TotalPrice}");',
+]
+
+# Display names of the tests in Product/tests/Product.Tests/ProductTests.cs
+PRODUCT_CLASS_TESTS = [
+    "Name, UnitPrice und Quantity können gesetzt werden",
+    "TotalPrice ist UnitPrice mal Quantity",
 ]
 
 # Inputs, then the call that checks them: name, then one (constraint, condition) per line
@@ -232,26 +244,36 @@ def slide_program_prompt(prs):
     add_rich(s, cx + PAD, y, w, BOTTOM - PAD - y, rows, space_after=16)
 
 
-def slide_product_prompt(prs):
-    """The example class as Claude wrote it: the prompt on the left, one requirement per
-    line, the public members with IsInitialized on the right, names of tests below."""
+def slide_product_class(prs):
+    """What Claude generated from the prompt of the slide before: the class Product on the
+    left, the names of its tests on the right, below them the program that uses the class."""
     s = new_slide(prs, "Beispiel: Klasse Product")
-    ph = Inches(4.1)
-    pw = CW - GAP - PRODUCT_CODE_W
+    gap = Inches(0.2)
+    h = Inches(3.0)         # seven code lines
+    cw = Inches(7.8)        # the longest code line of the class
 
-    # Prompt card (left)
-    add_panel(s, M, TOP, pw, ph, CARD)
-    y = panel_header(s, M, TOP, pw, "PROMPT", MUTED, label_size=DIAGRAM, name_size=DIAGRAM)
-    rows = [[(PRODUCT_PROMPT_INTRO, BODY, INK, BODY_FONT, False)]]
-    rows += [[(member, BODY, ACCENT, BODY_FONT, True), (text, BODY, INK, BODY_FONT, False)]
-             for member, text in PRODUCT_REQUIREMENTS]
-    add_rich(s, M + PAD, y, pw - 2 * PAD, TOP + ph - PAD - y, rows, space_after=5)
+    def code_panel(y, w, h, name, lines, accent=()):
+        add_panel(s, M, y, w, h, CODE_BG)
+        ty = panel_header(s, M, y, w, "GENERIERTER CODE", CODE_DIM, name,
+                          label_size=DIAGRAM, name_size=DIAGRAM)
+        rows = [[(line, DIAGRAM, CODE_ACCENT if i in accent else CODE_FG, MONO_FONT, i in accent)]
+                for i, line in enumerate(lines)]
+        add_rich(s, M + PAD, ty, w - 2 * PAD, y + h - ty, rows, space_after=0)
 
-    # Code panel (right)
-    cx = M + pw + GAP
-    product_code_panel(s, cx, ph, space=16)
+    code_panel(TOP, cw, h, "Product.cs", PRODUCT_CLASS, accent={0})
 
-    product_tests_card(s, TOP + ph + Inches(0.2), PRODUCT_TESTS_INITIALIZED)
+    x = M + cw + GAP
+    w = M + CW - x
+    add_panel(s, x, TOP, w, h, CARD)
+    y = panel_header(s, x, TOP, w, "GENERIERTE TESTS", MUTED,
+                     label_size=DIAGRAM, name_size=DIAGRAM)
+    rows = [[(name, BODY, INK, BODY_FONT, False)] for name in PRODUCT_CLASS_TESTS]
+    box = add_rich(s, x + PAD, y, w - 2 * PAD, TOP + h - y, rows, space_after=6)
+    for p in box.text_frame.paragraphs:
+        bullet_item(p)
+
+    y = TOP + h + gap
+    code_panel(y, CW, BOTTOM - y, "Program.cs", PRODUCT_PROGRAM)
 
 
 def slide_product_tests(prs):
@@ -1518,7 +1540,7 @@ def slide_summary(prs):
     appear_on_click(s, *takeaways)
 
 
-SLIDES = [slide_title, slide_goal, slide_program_prompt, slide_product_prompt, slide_product, slide_contract_idea, slide_blank, slide_blank, slide_task, slide_integration, slide_result,
+SLIDES = [slide_title, slide_goal, slide_program_prompt, slide_product_class, slide_product, slide_contract_idea, slide_blank, slide_blank, slide_task, slide_integration, slide_result,
           slide_backlog, slide_classes, slide_reasons, slide_cohesion, slide_coupling, slide_coupling_eur, slide_why, slide_modularization,
           slide_classes_und, slide_refactor_task,
           slide_new_classes, slide_change_separator, slide_change_eur,
