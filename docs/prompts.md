@@ -525,3 +525,12 @@ yes
 ## 2026-12-24 13:49
 
 commit
+
+## 2026-12-24 14:05:59
+
+change slide 4. totalprice > 0 if product is initialized
+totalprice should generate error if product is not initialized.
+
+## 2026-12-24 14:07:53
+
+commit

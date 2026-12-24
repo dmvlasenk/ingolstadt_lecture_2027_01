@@ -150,7 +150,7 @@ PRODUCT_TESTS = [
 # Inputs and their constraints; the constraints appear one per click
 PRODUCT_INPUTS = [("Name", "nicht leer"), ("UnitPrice", "> 0"), ("Quantity", "> 0")]
 # Outputs: name, guarantee and its condition (or "")
-PRODUCT_OUTPUTS = [("TotalPrice", "> 0", ""),
+PRODUCT_OUTPUTS = [("TotalPrice", "> 0", ", wenn initialisiert, sonst ", "Fehler"),
                    ("IsInitialized", "= true", " nach Aufruf von Initialize()")]
 
 
@@ -243,11 +243,13 @@ def slide_product(prs):
     label_h, line_h = Inches(0.35), Inches(0.45)
     constraints = []
 
-    def constraint_row(y, name, constraint, condition=""):
+    def constraint_row(y, name, *parts):
+        """The parts alternate between highlighted constraint and plain condition."""
         add_text(s, x, y, name_w, line_h, name, size=BODY, color=INK)
-        row = [(constraint, BODY, ACCENT, BODY_FONT, True), (condition, BODY, INK, BODY_FONT, False)]
+        row = [(part, BODY, INK if i % 2 else ACCENT, BODY_FONT, i % 2 == 0)
+               for i, part in enumerate(parts)]
         constraints.append(add_rich(s, x + name_w, y, w - name_w, line_h,
-                                    [[run for run in row if run[0]]], space_after=0))
+                                    [row], space_after=0))
 
     add_text(s, x, TOP + PAD, w, label_h, "Eingaben", size=DIAGRAM, color=ACCENT, bold=True)
     for i, (name, constraint) in enumerate(PRODUCT_INPUTS):
