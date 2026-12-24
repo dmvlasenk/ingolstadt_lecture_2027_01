@@ -653,3 +653,23 @@ instead readtext, readnumber  schreib "..."
 ## 2026-12-24 16:57:21
 
 commit
+
+## 2026-12-24 16:58:06
+
+program.cs soll oben sein.
+
+## 2026-12-24 16:59:49
+
+make title like generated code and tests. in program.cs last line var totalPrice = product.totalprice
+
+## 2026-12-24 17:00:38
+
+in black block do not write generirter code. place product.cs right to product.ts
+
+## 2026-12-24 17:01:14
+
+generierte tests for product.cs
+
+## 2026-12-24 17:01:35
+
+commit

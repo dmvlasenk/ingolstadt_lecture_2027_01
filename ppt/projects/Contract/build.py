@@ -148,18 +148,19 @@ PRODUCT_CLASS = [
     "    public string Name { get; set; } = \"\";",
     "    public double UnitPrice { get; set; }",
     "    public double Quantity { get; set; }",
-    "    public double TotalPrice => UnitPrice * Quantity;",
+    "    public double TotalPrice =>",
+    "        UnitPrice * Quantity;",
     "}",
 ]
 
 # Product/src/Product/Program.cs, shortened: one statement per value, "..." for reading it,
-# without the culture
+# without the output
 PRODUCT_PROGRAM = [
     'var product = new Product();',
     'product.Name = ...;',
     'product.UnitPrice = ...;',
     'product.Quantity = ...;',
-    'Console.WriteLine($"Total Price {product.Name}: {product.TotalPrice}");',
+    'var totalPrice = product.TotalPrice;',
 ]
 
 # Display names of the tests in Product/tests/Product.Tests/ProductTests.cs
@@ -245,35 +246,33 @@ def slide_program_prompt(prs):
 
 
 def slide_product_class(prs):
-    """What Claude generated from the prompt of the slide before: the class Product on the
-    left, the names of its tests on the right, below them the program that uses the class."""
-    s = new_slide(prs, "Beispiel: Klasse Product")
-    gap = Inches(0.2)
-    h = Inches(3.0)         # seven code lines
-    cw = Inches(7.8)        # the longest code line of the class
+    """What Claude generated from the prompt of the slide before: the program on the left,
+    the class Product it uses on the right, below them the names of the tests."""
+    s = new_slide(prs, "Generierter Code und Tests")
+    h = Inches(3.5)         # eight code lines
+    cw = Inches(6.4)        # the longest code line of the class
+    pw = CW - GAP - cw
 
-    def code_panel(y, w, h, name, lines, accent=()):
-        add_panel(s, M, y, w, h, CODE_BG)
-        ty = panel_header(s, M, y, w, "GENERIERTER CODE", CODE_DIM, name,
-                          label_size=DIAGRAM, name_size=DIAGRAM)
+    def code_panel(x, w, name, lines, accent=()):
+        add_panel(s, x, TOP, w, h, CODE_BG)
+        add_text(s, x + PAD, TOP + PAD, w - 2 * PAD, Inches(0.4), name, size=DIAGRAM,
+                 color=CODE_ACCENT, font=MONO_FONT, bold=True)   # file name only
+        y = TOP + PAD + HEADER
         rows = [[(line, DIAGRAM, CODE_ACCENT if i in accent else CODE_FG, MONO_FONT, i in accent)]
                 for i, line in enumerate(lines)]
-        add_rich(s, M + PAD, ty, w - 2 * PAD, y + h - ty, rows, space_after=0)
+        add_rich(s, x + PAD, y, w - 2 * PAD, TOP + h - y, rows, space_after=0)
 
-    code_panel(TOP, cw, h, "Product.cs", PRODUCT_CLASS, accent={0})
+    code_panel(M, pw, "Program.cs", PRODUCT_PROGRAM)
+    code_panel(M + pw + GAP, cw, "Product.cs", PRODUCT_CLASS, accent={0})
 
-    x = M + cw + GAP
-    w = M + CW - x
-    add_panel(s, x, TOP, w, h, CARD)
-    y = panel_header(s, x, TOP, w, "GENERIERTE TESTS", MUTED,
+    top = TOP + h + GAP
+    add_panel(s, M, top, CW, BOTTOM - top, CARD)
+    y = panel_header(s, M, top, CW, "GENERIERTE TESTS FÜR Product.cs", MUTED,
                      label_size=DIAGRAM, name_size=DIAGRAM)
     rows = [[(name, BODY, INK, BODY_FONT, False)] for name in PRODUCT_CLASS_TESTS]
-    box = add_rich(s, x + PAD, y, w - 2 * PAD, TOP + h - y, rows, space_after=6)
+    box = add_rich(s, M + PAD, y, CW - 2 * PAD, BOTTOM - y, rows, space_after=4)
     for p in box.text_frame.paragraphs:
         bullet_item(p)
-
-    y = TOP + h + gap
-    code_panel(y, CW, BOTTOM - y, "Program.cs", PRODUCT_PROGRAM)
 
 
 def slide_product_tests(prs):
