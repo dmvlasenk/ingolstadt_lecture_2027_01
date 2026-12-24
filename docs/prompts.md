@@ -766,3 +766,43 @@ beispiel: Unit Price 2, Quantity -3, schreib in beispiel block
 ## 2026-12-24 17:53
 
 commit
+
+## 2026-12-24 17:55
+
+instead of product.cs create a sequence diagram like on slide 7
+
+## 2026-12-24 17:56
+
+make here unit price 2
+
+## 2026-12-24 17:57
+
+instead of program.cs copy here beispiel block
+
+## 2026-12-24 17:58
+
+undo
+
+## 2026-12-24 17:59
+
+delete test block, add beispiel block
+
+## 2026-12-24 18:00
+
+in diagram write values
+
+## 2026-12-24 18:01
+
+change title.
+
+## 2026-12-24 18:02
+
+statt code block place beispiel here
+
+## 2026-12-24 18:03
+
+delete beispiel, add diagram
+
+## 2026-12-24 18:04
+
+commit

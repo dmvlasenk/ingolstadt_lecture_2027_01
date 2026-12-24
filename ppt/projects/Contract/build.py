@@ -142,18 +142,6 @@ PRODUCT_TESTS = [
     "TotalPrice wird aktualisiert, wenn sich UnitPrice oder Quantity ändert",
 ]
 
-# Product/src/Product/Product.cs without comments and blank lines
-PRODUCT_CLASS = [
-    "public class Product",
-    "{",
-    "    public string Name { get; set; } = \"\";",
-    "    public double UnitPrice { get; set; }",
-    "    public double Quantity { get; set; }",
-    "    public double TotalPrice =>",
-    "        UnitPrice * Quantity;",
-    "}",
-]
-
 # Product/src/Product/Program.cs, shortened: one statement per value, "..." for reading it,
 # without the output
 PRODUCT_PROGRAM = [
@@ -164,10 +152,14 @@ PRODUCT_PROGRAM = [
     'var totalPrice = product.TotalPrice;',
 ]
 
-# Display names of the tests in Product/tests/Product.Tests/ProductTests.cs
-PRODUCT_CLASS_TESTS = [
-    "Name, UnitPrice und Quantity können gesetzt werden",
-    "TotalPrice ist UnitPrice mal Quantity",
+# What this program does with Product in the example run (PROGRAM_RUN):
+# messages of sequence_diagram
+PRODUCT_CALLS = [
+    ("Name.set(Milk)", False, None),
+    ("UnitPrice.set(2)", False, None),
+    ("Quantity.set(3)", False, None),
+    ("TotalPrice.get()", False, None),
+    ("6", True, None),
 ]
 
 # Inputs and outputs: name, then one (constraint, condition) per line
@@ -178,19 +170,6 @@ PRODUCT_OUTPUTS = [("TotalPrice", [("> 0", "")])]
 
 
 PRODUCT_CODE_W = Inches(4.65)  # fits the longest code line
-
-
-def product_code_panel(s, x, h, space):
-    """Code panel with the public members of Product, the same on every slide; space is
-    the distance between the lines in points. Returns the top of the first code line."""
-    w = PRODUCT_CODE_W - 2 * PAD
-    add_panel(s, x, TOP, PRODUCT_CODE_W, h, CODE_BG)
-    add_text(s, x + PAD, TOP + PAD, w, Inches(0.4), "public class Product",
-             size=DIAGRAM, color=CODE_ACCENT, font=MONO_FONT, bold=True)
-    y = TOP + PAD + HEADER
-    rows = [[(line, DIAGRAM, CODE_FG, MONO_FONT, False)] for line in PRODUCT_CODE]
-    add_rich(s, x + PAD, y, w, TOP + h - PAD - y, rows, space_after=space)
-    return y
 
 
 def product_tests_card(s, y, names):
@@ -216,7 +195,16 @@ PROGRAM_PROMPT = [
 ]
 
 # Real run of the program
-PROGRAM_RUN = ["Name: Milk", "Unit price: 2.5", "Quantity: 3", "Total Price Milk: 7.5"]
+PROGRAM_RUN = ["Name: Milk", "Unit price: 2", "Quantity: 3", "Total Price Milk: 6"]
+
+
+def program_run_panel(s, x, y, w, h, space):
+    """Code panel with the example run of the program; space: points between its lines."""
+    add_panel(s, x, y, w, h, CODE_BG)
+    ty = panel_header(s, x, y, w, "BEISPIEL", CODE_DIM, label_size=DIAGRAM, name_size=DIAGRAM)
+    rows = [[(line, DIAGRAM, CODE_FG, MONO_FONT, False)] for line in PROGRAM_RUN[:-1]]
+    rows.append([(PROGRAM_RUN[-1], DIAGRAM, CODE_ACCENT, MONO_FONT, True)])
+    add_rich(s, x + PAD, ty, w - 2 * PAD, y + h - PAD - ty, rows, space_after=space)
 
 
 def slide_program_prompt(prs):
@@ -233,44 +221,79 @@ def slide_program_prompt(prs):
             + [(text, BODY, INK, BODY_FONT, False)] for label, text in PROGRAM_PROMPT]
     add_rich(s, M + PAD, y, pw - 2 * PAD, BOTTOM - PAD - y, rows, space_after=14)
 
-    # Example run (right)
-    cx, w = M + pw + GAP, PRODUCT_CODE_W - 2 * PAD
-    add_panel(s, cx, TOP, PRODUCT_CODE_W, h, CODE_BG)
-    y = panel_header(s, cx, TOP, PRODUCT_CODE_W, "BEISPIEL", CODE_DIM,
-                     label_size=DIAGRAM, name_size=DIAGRAM)
-    rows = [[(line, DIAGRAM, CODE_FG, MONO_FONT, False)] for line in PROGRAM_RUN[:-1]]
-    rows.append([(PROGRAM_RUN[-1], DIAGRAM, CODE_ACCENT, MONO_FONT, True)])
-    add_rich(s, cx + PAD, y, w, BOTTOM - PAD - y, rows, space_after=16)
+    program_run_panel(s, M + pw + GAP, TOP, PRODUCT_CODE_W, h, space=16)   # right
+
+
+CROSS_RED = RGBColor(0xB3, 0x26, 0x1E)  # "violated" on white: 6.5:1
+
+
+def sequence_diagram(s, x, y, w, h, calls, roles=None):
+    """UML sequence diagram of Program calling Product. calls: (label, is it the returned
+    value, (condition, whether it holds) or None); roles: a word below each class name.
+    Returns the text boxes of the conditions."""
+    I = Inches
+    head_w, head_h, bar_w = I(1.9), I(0.75) if roles else I(0.5), I(0.16)
+    step = (h - head_h - I(0.1)) // len(calls)
+    caller_x, component_x = x + head_w // 2, x + w - head_w // 2
+    for i, (cx, name) in enumerate(((caller_x, "Program"), (component_x, "Product"))):
+        lifeline = line(s, cx, y + head_h, cx, y + h)
+        lifeline.line.color.rgb = MUTED
+        lifeline.line.width = Pt(1.25)
+        lifeline.line.dash_style = MSO_LINE.DASH
+        lifeline._element.remove(lifeline._element.find(qn("p:style")))  # no theme shadow
+        class_box(s, cx - head_w // 2, y, head_w, head_h, name, [roles[i]] if roles else ())
+
+    def activation(cx, top, bottom):
+        bar = s.shapes.add_shape(MSO_SHAPE.RECTANGLE, cx - bar_w // 2, top, bar_w, bottom - top)
+        bar.fill.solid()
+        bar.fill.fore_color.rgb = CARD_LINE
+        bar.line.color.rgb = ACCENT
+        bar.line.width = CARD_BORDER
+        bar.shadow.inherit = False
+
+    ys = [y + head_h + (i + 1) * step for i in range(len(calls))]
+    activation(caller_x, y + head_h + I(0.15), y + h)
+    for i, (_, returned, _) in enumerate(calls):
+        if not returned:    # active until the value is returned, or only briefly
+            answered = i + 1 < len(ys) and calls[i + 1][1]
+            activation(component_x, ys[i], ys[i + 1] if answered else ys[i] + I(0.3))
+
+    x1, x2 = caller_x + bar_w // 2, component_x - bar_w // 2
+    checks = []
+    for ay, (label, returned, check) in zip(ys, calls):
+        if returned:    # dashed, back to the caller
+            arrow(s, x2, ay, x1, ay).line.dash_style = MSO_LINE.DASH
+        else:
+            arrow(s, x1, ay, x2, ay)
+        add_text(s, x1 + I(0.15), ay - I(0.36), I(2.4), I(0.32), label, size=DIAGRAM,
+                 color=ACCENT if returned else INK, bold=returned)
+        if check:
+            condition, holds = check
+            checks.append(add_rich(s, x1 + I(2.7), ay - I(0.36), I(1.1), I(0.32), [
+                [(f"{condition} ", DIAGRAM, ACCENT, BODY_FONT, True),
+                 ("✓" if holds else "✗", DIAGRAM, OK_GREEN if holds else CROSS_RED,
+                  "Segoe UI Symbol", True)]], space_after=0))
+    return checks
 
 
 def slide_product_class(prs):
-    """What Claude generated from the prompt of the slide before: the program on the left,
-    the class Product it uses on the right, below them the names of the tests."""
-    s = new_slide(prs, "Generierter Code und Tests")
-    h = Inches(3.5)         # eight code lines
-    cw = Inches(6.4)        # the longest code line of the class
-    pw = CW - GAP - cw
+    """What Claude generated from the prompt of the slide before: on the left the program
+    and below it its example run, on the right a sequence diagram of its calls to the class
+    Product."""
+    s = new_slide(prs, "Ablauf des Programms")
+    h = (BOTTOM - TOP - GAP) // 2
+    dw = Inches(6.4)        # leaves room for the longest code line
+    pw = CW - GAP - dw
 
-    def code_panel(x, w, name, lines, accent=()):
-        add_panel(s, x, TOP, w, h, CODE_BG)
-        add_text(s, x + PAD, TOP + PAD, w - 2 * PAD, Inches(0.4), name, size=DIAGRAM,
-                 color=CODE_ACCENT, font=MONO_FONT, bold=True)   # file name only
-        y = TOP + PAD + HEADER
-        rows = [[(line, DIAGRAM, CODE_ACCENT if i in accent else CODE_FG, MONO_FONT, i in accent)]
-                for i, line in enumerate(lines)]
-        add_rich(s, x + PAD, y, w - 2 * PAD, TOP + h - y, rows, space_after=0)
-
-    code_panel(M, pw, "Program.cs", PRODUCT_PROGRAM)
-    code_panel(M + pw + GAP, cw, "Product.cs", PRODUCT_CLASS, accent={0})
-
-    top = TOP + h + GAP
-    add_panel(s, M, top, CW, BOTTOM - top, CARD)
-    y = panel_header(s, M, top, CW, "GENERIERTE TESTS FÜR Product.cs", MUTED,
-                     label_size=DIAGRAM, name_size=DIAGRAM)
-    rows = [[(name, BODY, INK, BODY_FONT, False)] for name in PRODUCT_CLASS_TESTS]
-    box = add_rich(s, M + PAD, y, CW - 2 * PAD, BOTTOM - y, rows, space_after=4)
-    for p in box.text_frame.paragraphs:
-        bullet_item(p)
+    add_panel(s, M, TOP, pw, h, CODE_BG)
+    add_text(s, M + PAD, TOP + PAD, pw - 2 * PAD, Inches(0.4), "Program.cs", size=DIAGRAM,
+             color=CODE_ACCENT, font=MONO_FONT, bold=True)   # file name only
+    y = TOP + PAD + HEADER
+    add_rich(s, M + PAD, y, pw - 2 * PAD, TOP + h - y,
+             [[(code, DIAGRAM, CODE_FG, MONO_FONT, False)] for code in PRODUCT_PROGRAM],
+             space_after=0)
+    program_run_panel(s, M, TOP + h + GAP, pw, h, space=6)
+    sequence_diagram(s, M + pw + GAP, TOP, dw, BOTTOM - TOP, PRODUCT_CALLS)
 
 
 def slide_product_tests(prs):
@@ -297,8 +320,7 @@ def slide_product_tests(prs):
     product_tests_card(s, TOP + ph + Inches(0.2), PRODUCT_TESTS)
 
 
-PRODUCT_H = Inches(2.9)    # height of the code panel and the constraint cards
-PRODUCT_SPACE = 14          # points between the code lines
+PRODUCT_H = Inches(2.9)    # height of the diagram and the constraint cards
 
 
 LIST_INDENT = Inches(0.25)
@@ -360,13 +382,13 @@ def product_constraint_cards(s, ix, inputs_label, outputs_label, h=PRODUCT_H, in
 
 
 def slide_product(prs):
-    """The constraints: on the left the public members on a code panel, next to it
+    """The constraints: on the left the sequence diagram of the slide before, next to it
     one card with the inputs and one with the outputs; below the question where the
     checks belong. Each click shows the constraints of the next entry, the last one the
     answer."""
     s = new_slide(prs, "Einschränkungen für Ein- und Ausgaben")
     ph = PRODUCT_H
-    product_code_panel(s, M, ph, PRODUCT_SPACE)
+    sequence_diagram(s, M, TOP, PRODUCT_CODE_W, ph, PRODUCT_CALLS)
     constraints = product_constraint_cards(s, M + PRODUCT_CODE_W + GAP, "Eingaben", "Ausgaben",
                                            inputs_w=Inches(4.6))  # fits the longest constraint
 
@@ -402,8 +424,6 @@ def slide_contract_idea(prs):
                              h=BOTTOM - STRATEGY_H - GAP - TOP)
     strategy_message(s, CONTRACT_IDEA)
 
-
-CROSS_RED = RGBColor(0xB3, 0x26, 0x1E)  # "violated" on white: 6.5:1
 
 # The example: what Program does with Product and what comes back: (label, is it the
 # returned value, (pre- or postcondition, whether it holds) or None)
@@ -446,52 +466,11 @@ def slide_contract_why(prs):
         [("Wer hat den Fehler gemacht?", BODY, INK, BODY_FONT, True)]], space_after=0)
     question.text_frame.vertical_anchor = MSO_ANCHOR.MIDDLE
 
-    # Left below it: caller and component as a UML sequence diagram
+    # Left below it: caller and component
     y = qy + qh + GAP
     h = BOTTOM - STRATEGY_H - GAP - y
     w = (CW - GAP) // 2
-    head_w, head_h, bar_w = I(1.9), I(0.75), I(0.16)
-    step = (h - head_h - I(0.1)) // len(CONTRACT_CALLS)
-    caller_x, component_x = M + head_w // 2, M + w - head_w // 2
-    for cx, name, role in ((caller_x, "Program", "Aufrufer"),
-                           (component_x, "Product", "Komponente")):
-        lifeline = line(s, cx, y + head_h, cx, y + h)
-        lifeline.line.color.rgb = MUTED
-        lifeline.line.width = Pt(1.25)
-        lifeline.line.dash_style = MSO_LINE.DASH
-        lifeline._element.remove(lifeline._element.find(qn("p:style")))  # no theme shadow
-        class_box(s, cx - head_w // 2, y, head_w, head_h, name, [role])
-
-    def activation(cx, top, bottom):
-        bar = s.shapes.add_shape(MSO_SHAPE.RECTANGLE, cx - bar_w // 2, top, bar_w, bottom - top)
-        bar.fill.solid()
-        bar.fill.fore_color.rgb = CARD_LINE
-        bar.line.color.rgb = ACCENT
-        bar.line.width = CARD_BORDER
-        bar.shadow.inherit = False
-
-    ys = [y + head_h + (i + 1) * step for i in range(len(CONTRACT_CALLS))]
-    activation(caller_x, y + head_h + I(0.15), y + h)
-    for i, (_, returned, _) in enumerate(CONTRACT_CALLS):
-        if not returned:    # active until the value is returned, or only briefly
-            answered = i + 1 < len(ys) and CONTRACT_CALLS[i + 1][1]
-            activation(component_x, ys[i], ys[i + 1] if answered else ys[i] + I(0.3))
-
-    x1, x2 = caller_x + bar_w // 2, component_x - bar_w // 2
-    checks = []
-    for ay, (label, returned, check) in zip(ys, CONTRACT_CALLS):
-        if returned:    # dashed, back to the caller
-            arrow(s, x2, ay, x1, ay).line.dash_style = MSO_LINE.DASH
-        else:
-            arrow(s, x1, ay, x2, ay)
-        add_text(s, x1 + I(0.15), ay - I(0.36), I(2.4), I(0.32), label, size=DIAGRAM,
-                 color=ACCENT if returned else INK, bold=returned)
-        if check:
-            condition, holds = check
-            checks.append(add_rich(s, x1 + I(2.7), ay - I(0.36), I(1.1), I(0.32), [
-                [(f"{condition} ", DIAGRAM, ACCENT, BODY_FONT, True),
-                 ("✓" if holds else "✗", DIAGRAM, OK_GREEN if holds else CROSS_RED,
-                  "Segoe UI Symbol", True)]], space_after=0))
+    checks = sequence_diagram(s, M, y, w, h, CONTRACT_CALLS, roles=("Aufrufer", "Komponente"))
 
     # Right: who is to blame
     bx = M + w + GAP
