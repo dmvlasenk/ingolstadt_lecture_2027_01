@@ -609,3 +609,27 @@ i want that in output will stay "Total Price " with Product name
 ## 2026-12-24 16:34:03
 
 commit
+
+## 2026-12-24 16:35:28
+
+add one slide before with the prompt that we want to generate the program
+
+## 2026-12-24 16:38:40
+
+remove isInitialized and initialize from source code
+
+## 2026-12-24 16:40:36
+
+how to change the promt on slide 3 to guarantee that by its execution will be generated product.cs class
+
+## 2026-12-24 16:43:46
+
+add a setense like "i want that we place all product logic in a saparate class "
+
+## 2026-12-24 16:44:11
+
+i closed pptx
+
+## 2026-12-24 16:44:37
+
+commit

@@ -193,6 +193,45 @@ def product_tests_card(s, y, names):
     add_rich(s, M + PAD + label_w, y + pad, CW - 2 * PAD - label_w, h - 2 * pad, rows, space_after=2)
 
 
+# The prompt for the console program Product/src/Product/Program.cs: (label, text) per line
+PROGRAM_PROMPT = [
+    ("", "Schreibe ein C#-Konsolenprogramm, das den Gesamtpreis "
+         "eines Produkts berechnet."),
+    ("Eingabe: ", "Name, Stückpreis und Menge"),
+    ("Berechnung: ", "Gesamtpreis = Stückpreis × Menge"),
+    ("Ausgabe: ", "der Gesamtpreis zusammen mit dem Namen des Produkts"),
+    ("Struktur: ", "Die gesamte Produktlogik soll in einer eigenen Klasse Product "
+                  "stehen (Product.cs)."),
+]
+
+# Real run of the program
+PROGRAM_RUN = ["Name: Milk", "Unit price: 2.5", "Quantity: 3", "Total Price Milk: 7.5"]
+
+
+def slide_program_prompt(prs):
+    """The prompt for the whole program on the left, an example run on the right; the
+    next slide shows its class Product."""
+    s = new_slide(prs, "Beispiel: Gesamtpreis eines Produkts")
+    h = BOTTOM - TOP
+    pw = CW - GAP - PRODUCT_CODE_W
+
+    # Prompt card (left)
+    add_panel(s, M, TOP, pw, h, CARD)
+    y = panel_header(s, M, TOP, pw, "PROMPT", MUTED, label_size=DIAGRAM, name_size=DIAGRAM)
+    rows = [([(label, BODY, ACCENT, BODY_FONT, True)] if label else [])
+            + [(text, BODY, INK, BODY_FONT, False)] for label, text in PROGRAM_PROMPT]
+    add_rich(s, M + PAD, y, pw - 2 * PAD, BOTTOM - PAD - y, rows, space_after=14)
+
+    # Example run (right)
+    cx, w = M + pw + GAP, PRODUCT_CODE_W - 2 * PAD
+    add_panel(s, cx, TOP, PRODUCT_CODE_W, h, CODE_BG)
+    y = panel_header(s, cx, TOP, PRODUCT_CODE_W, "BEISPIEL", CODE_DIM,
+                     label_size=DIAGRAM, name_size=DIAGRAM)
+    rows = [[(line, DIAGRAM, CODE_FG, MONO_FONT, False)] for line in PROGRAM_RUN[:-1]]
+    rows.append([(PROGRAM_RUN[-1], DIAGRAM, CODE_ACCENT, MONO_FONT, True)])
+    add_rich(s, cx + PAD, y, w, BOTTOM - PAD - y, rows, space_after=16)
+
+
 def slide_product_prompt(prs):
     """The example class as Claude wrote it: the prompt on the left, one requirement per
     line, the public members with IsInitialized on the right, names of tests below."""
@@ -1479,7 +1518,7 @@ def slide_summary(prs):
     appear_on_click(s, *takeaways)
 
 
-SLIDES = [slide_title, slide_goal, slide_product_prompt, slide_product, slide_contract_idea, slide_blank, slide_blank, slide_task, slide_integration, slide_result,
+SLIDES = [slide_title, slide_goal, slide_program_prompt, slide_product_prompt, slide_product, slide_contract_idea, slide_blank, slide_blank, slide_task, slide_integration, slide_result,
           slide_backlog, slide_classes, slide_reasons, slide_cohesion, slide_coupling, slide_coupling_eur, slide_why, slide_modularization,
           slide_classes_und, slide_refactor_task,
           slide_new_classes, slide_change_separator, slide_change_eur,
