@@ -681,3 +681,88 @@ commit
 ## 2026-12-24 17:06:45
 
 commit
+
+## 2026-12-24 17:10
+
+Следующий слайд
+
+Titel: Wozu brauchen wir den Vertrag?
+
+Beispiel: Quantity = –3, UnitPrice = 1,99 → TotalPrice = –5,97. Wer hat den Fehler gemacht?
+
+Verletzt	Schuld hat
+Vorbedingung	der Aufrufer
+Nachbedingung (bei erfüllter Vorbedingung)	die Komponente
+Fehler früh finden: an der Ursache, nicht erst auf der Rechnung
+Keine doppelten Prüfungen: Zuständigkeit ist geklärt
+Ausführbare Spezifikation: auch für KI-generierten Code
+
+Merksatz: Ohne Vertrag gibt es ein falsches Ergebnis. Mit Vertrag gibt es einen Verantwortlichen.
+
+## 2026-12-24 17:17
+
+Name: gesetzt, nicht leer
+UnitPrice: gesetzt, > 0
+Quantity: gesetzt, > 0
+
+## 2026-12-24 17:19
+
+split slide into to. block fehler früh finden, etc. move into the new slide
+
+## 2026-12-24 17:21
+
+hier einfügen block-diagram analog to diagram on slide 18, showing commection between product and program
+
+## 2026-12-24 17:22
+
+zuers beispiel, dann diagram
+
+## 2026-12-24 17:23
+
+bei shuld hat schreib we irs aufrufer, wer ist komponente
+
+## 2026-12-24 17:26
+
+make smth. like TotalPrice.get(): -5.97
+
+## 2026-12-24 17:39
+
+Quantity.set (–3)         > 0 ✗
+
+часть "> 0 ✗" показывай по маусклику
+
+## 2026-12-24 17:39
+
+для юнитпрайс то же самое, только поставь галочку вместо креста
+
+## 2026-12-24 17:40
+
+и для тотал прайс то же самое.
+
+## 2026-12-24 17:42
+
+покажи новую стрелку ◀- - с подписью –5,97 и > 0 x
+
+## 2026-12-24 17:45
+
+сделай sequence diagram
+
+## 2026-12-24 17:46
+
+диаграму сделай уже и выше, а блок verletzt помести справа
+
+## 2026-12-24 17:47
+
+галочку зеленым, крестики красным
+
+## 2026-12-24 17:47
+
+закрыл, пересобери слайд 7
+
+## 2026-12-24 17:52
+
+beispiel: Unit Price 2, Quantity -3, schreib in beispiel block
+
+## 2026-12-24 17:53
+
+commit

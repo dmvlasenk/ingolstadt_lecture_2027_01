@@ -17,6 +17,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))  # shared modules
 
+from pptx.enum.dml import MSO_LINE  # noqa: E402
 from pptx.oxml.ns import qn  # noqa: E402
 
 from deck_cli import run  # noqa: E402
@@ -170,8 +171,9 @@ PRODUCT_CLASS_TESTS = [
 ]
 
 # Inputs and outputs: name, then one (constraint, condition) per line
-PRODUCT_INPUTS = [("Name", [("nicht leer", "")]), ("UnitPrice", [("> 0", "")]),
-                  ("Quantity", [("> 0", "")])]
+PRODUCT_INPUTS = [("Name", [("gesetzt, nicht leer", "")]),
+                  ("UnitPrice", [("gesetzt, > 0", "")]),
+                  ("Quantity", [("gesetzt, > 0", "")])]
 PRODUCT_OUTPUTS = [("TotalPrice", [("> 0", "")])]
 
 
@@ -345,13 +347,16 @@ def constraint_list_card(s, x, w, h, label, entries, name_w=None):
     return constraints
 
 
-def product_constraint_cards(s, ix, inputs_label, outputs_label, h=PRODUCT_H):
-    """Two equally wide cards from ix to the right margin: the constraints of the inputs
-    and of the outputs of Product. Returns the text boxes of the constraints."""
-    w = (M + CW - ix - GAP) // 2
-    return (constraint_list_card(s, ix, w, h, inputs_label, PRODUCT_INPUTS, name_w=Inches(1.75))
-            + constraint_list_card(s, ix + w + GAP, w, h, outputs_label, PRODUCT_OUTPUTS,
-                                   name_w=Inches(1.75)))
+def product_constraint_cards(s, ix, inputs_label, outputs_label, h=PRODUCT_H, inputs_w=None):
+    """Two cards from ix to the right margin: the constraints of the inputs and of the
+    outputs of Product; equally wide unless inputs_w is given. Returns the text boxes of
+    the constraints."""
+    total = M + CW - ix - GAP
+    iw = inputs_w or total // 2
+    name_w = Inches(1.65)
+    return (constraint_list_card(s, ix, iw, h, inputs_label, PRODUCT_INPUTS, name_w=name_w)
+            + constraint_list_card(s, ix + iw + GAP, total - iw, h, outputs_label,
+                                   PRODUCT_OUTPUTS, name_w=name_w))
 
 
 def slide_product(prs):
@@ -362,7 +367,8 @@ def slide_product(prs):
     s = new_slide(prs, "Einschränkungen für Ein- und Ausgaben")
     ph = PRODUCT_H
     product_code_panel(s, M, ph, PRODUCT_SPACE)
-    constraints = product_constraint_cards(s, M + PRODUCT_CODE_W + GAP, "Eingaben", "Ausgaben")
+    constraints = product_constraint_cards(s, M + PRODUCT_CODE_W + GAP, "Eingaben", "Ausgaben",
+                                           inputs_w=Inches(4.6))  # fits the longest constraint
 
     # Bottom: where the checks belong; the answer appears with the last click
     msg_h = Inches(1.17)
@@ -395,6 +401,157 @@ def slide_contract_idea(prs):
                              "Nachbedingungen für die Ausgaben",
                              h=BOTTOM - STRATEGY_H - GAP - TOP)
     strategy_message(s, CONTRACT_IDEA)
+
+
+CROSS_RED = RGBColor(0xB3, 0x26, 0x1E)  # "violated" on white: 6.5:1
+
+# The example: what Program does with Product and what comes back: (label, is it the
+# returned value, (pre- or postcondition, whether it holds) or None)
+CONTRACT_CALLS = [
+    ("UnitPrice.set(2)", False, ("> 0", True)),
+    ("Quantity.set(–3)", False, ("> 0", False)),
+    ("TotalPrice.get()", False, None),
+    ("–6", True, ("> 0", False)),
+]
+
+# Who is to blame when a condition is violated: (condition, remark, who, class)
+BLAME = [
+    ("Vorbedingung", None, "der Aufrufer", "Program"),
+    ("Nachbedingung", "(bei erfüllter Vorbedingung)", "die Komponente", "Product"),
+]
+CONTRACT_BENEFITS = [  # (benefit, explanation)
+    ("Fehler früh finden:", "an der Ursache, nicht erst auf der Rechnung"),
+    ("Keine doppelten Prüfungen:", "Zuständigkeit ist geklärt"),
+    ("Ausführbare Spezifikation:", "auch für KI-generierten Code"),
+]
+CONTRACT_MOTTO = ("Ohne Vertrag gibt es ein falsches Ergebnis.",
+                  "Mit Vertrag gibt es einen Verantwortlichen.")
+
+
+def slide_contract_why(prs):
+    """Why a contract: on top the example with a wrong result and the question who is to
+    blame, below it on the left a sequence diagram of Program and Product with the values
+    of the example, on the right the answer as a small table; at the bottom the sentence to
+    remember. The checked conditions, table and sentence appear one
+    per click."""
+    s = new_slide(prs, "Wozu brauchen wir den Vertrag?")
+    I = Inches
+
+    # Top: the example and the question
+    qy, qh = TOP, STRATEGY_H
+    add_panel(s, M, qy, CW, qh, CARD)
+    question = add_rich(s, M + PAD, qy, CW - 2 * PAD, qh, [
+        [("Beispiel: UnitPrice = 2, Quantity = –3  →  ", BODY, INK, BODY_FONT, False),
+         ("TotalPrice = –6", BODY, ACCENT, BODY_FONT, True)],
+        [("Wer hat den Fehler gemacht?", BODY, INK, BODY_FONT, True)]], space_after=0)
+    question.text_frame.vertical_anchor = MSO_ANCHOR.MIDDLE
+
+    # Left below it: caller and component as a UML sequence diagram
+    y = qy + qh + GAP
+    h = BOTTOM - STRATEGY_H - GAP - y
+    w = (CW - GAP) // 2
+    head_w, head_h, bar_w = I(1.9), I(0.75), I(0.16)
+    step = (h - head_h - I(0.1)) // len(CONTRACT_CALLS)
+    caller_x, component_x = M + head_w // 2, M + w - head_w // 2
+    for cx, name, role in ((caller_x, "Program", "Aufrufer"),
+                           (component_x, "Product", "Komponente")):
+        lifeline = line(s, cx, y + head_h, cx, y + h)
+        lifeline.line.color.rgb = MUTED
+        lifeline.line.width = Pt(1.25)
+        lifeline.line.dash_style = MSO_LINE.DASH
+        lifeline._element.remove(lifeline._element.find(qn("p:style")))  # no theme shadow
+        class_box(s, cx - head_w // 2, y, head_w, head_h, name, [role])
+
+    def activation(cx, top, bottom):
+        bar = s.shapes.add_shape(MSO_SHAPE.RECTANGLE, cx - bar_w // 2, top, bar_w, bottom - top)
+        bar.fill.solid()
+        bar.fill.fore_color.rgb = CARD_LINE
+        bar.line.color.rgb = ACCENT
+        bar.line.width = CARD_BORDER
+        bar.shadow.inherit = False
+
+    ys = [y + head_h + (i + 1) * step for i in range(len(CONTRACT_CALLS))]
+    activation(caller_x, y + head_h + I(0.15), y + h)
+    for i, (_, returned, _) in enumerate(CONTRACT_CALLS):
+        if not returned:    # active until the value is returned, or only briefly
+            answered = i + 1 < len(ys) and CONTRACT_CALLS[i + 1][1]
+            activation(component_x, ys[i], ys[i + 1] if answered else ys[i] + I(0.3))
+
+    x1, x2 = caller_x + bar_w // 2, component_x - bar_w // 2
+    checks = []
+    for ay, (label, returned, check) in zip(ys, CONTRACT_CALLS):
+        if returned:    # dashed, back to the caller
+            arrow(s, x2, ay, x1, ay).line.dash_style = MSO_LINE.DASH
+        else:
+            arrow(s, x1, ay, x2, ay)
+        add_text(s, x1 + I(0.15), ay - I(0.36), I(2.4), I(0.32), label, size=DIAGRAM,
+                 color=ACCENT if returned else INK, bold=returned)
+        if check:
+            condition, holds = check
+            checks.append(add_rich(s, x1 + I(2.7), ay - I(0.36), I(1.1), I(0.32), [
+                [(f"{condition} ", DIAGRAM, ACCENT, BODY_FONT, True),
+                 ("✓" if holds else "✗", DIAGRAM, OK_GREEN if holds else CROSS_RED,
+                  "Segoe UI Symbol", True)]], space_after=0))
+
+    # Right: who is to blame
+    bx = M + w + GAP
+    tx, tw, col = bx + PAD, w - 2 * PAD, I(3.05)
+    head_h = I(0.35)
+    table = [add_panel(s, bx, y, w, h, CARD)]
+    for x, label in ((tx, "Verletzt"), (tx + col, "Schuld hat")):
+        table.append(add_text(s, x, y + PAD, tw - col, head_h, label, size=DIAGRAM,
+                              color=ACCENT, bold=True))
+    row_y = y + PAD + head_h + I(0.1)
+    row_h = (y + h - I(0.05) - row_y) // len(BLAME)
+    for i, (condition, remark, who, cls) in enumerate(BLAME):
+        ry = row_y + i * row_h
+        rule = line(s, tx, ry, tx + tw, ry)
+        rule.line.color.rgb = CARD_LINE
+        rule.line.width = CARD_BORDER
+        rule._element.remove(rule._element.find(qn("p:style")))  # no theme shadow
+        rows = [[(condition, BODY, INK, BODY_FONT, False)]]
+        if remark:
+            rows.append([(remark, DIAGRAM, MUTED, BODY_FONT, False)])
+        cell = add_rich(s, tx, ry, col, row_h, rows, space_after=0)
+        cell.text_frame.vertical_anchor = MSO_ANCHOR.MIDDLE
+        blamed = add_rich(s, tx + col, ry, tw - col, row_h, [
+            [(f"{who}:", BODY, ACCENT, BODY_FONT, True)],
+            [(cls, BODY, INK, MONO_FONT, True)]], space_after=0)
+        blamed.text_frame.vertical_anchor = MSO_ANCHOR.MIDDLE
+        table += [rule, cell, blamed]
+    table = s.shapes.add_group_shape(table)
+    table.name = "Blame"
+
+    # Bottom: the sentence to remember
+    my = BOTTOM - STRATEGY_H
+    panel = add_panel(s, M, my, CW, STRATEGY_H, RED_BG)
+    text = add_rich(s, M + PAD, my, CW - 2 * PAD, STRATEGY_H,
+                    [[(sentence, BODY, HL_TEXT, BODY_FONT, True)] for sentence in CONTRACT_MOTTO],
+                    space_after=0)
+    text.text_frame.vertical_anchor = MSO_ANCHOR.MIDDLE
+    motto = s.shapes.add_group_shape([panel, text])
+    motto.name = "Motto"
+
+    appear_on_click(s, *checks, table, motto)
+
+
+def slide_contract_benefits(prs):
+    """The benefits of the contract: one card each with its explanation, one per click."""
+    s = new_slide(prs, "Vorteile des Vertrags")
+    n = len(CONTRACT_BENEFITS)
+    h = (BOTTOM - TOP - (n - 1) * GAP) // n
+    cards = []
+    for i, (benefit, explanation) in enumerate(CONTRACT_BENEFITS):
+        y = TOP + i * (h + GAP)
+        panel = add_panel(s, M, y, CW, h, CARD)
+        text = add_rich(s, M + PAD, y, CW - 2 * PAD, h,
+                        [[(benefit, BODY, ACCENT, BODY_FONT, True)],
+                         [(explanation, BODY, INK, BODY_FONT, False)]])
+        text.text_frame.vertical_anchor = MSO_ANCHOR.MIDDLE
+        card = s.shapes.add_group_shape([panel, text])
+        card.name = f"Benefit {i + 1}"
+        cards.append(card)
+    appear_on_click(s, *cards)
 
 
 COMMAND = "bill.exe Input.txt Output.txt"
@@ -1536,7 +1693,7 @@ def slide_summary(prs):
     appear_on_click(s, *takeaways)
 
 
-SLIDES = [slide_title, slide_goal, slide_program_prompt, slide_product_class, slide_product, slide_contract_idea, slide_blank, slide_blank, slide_task, slide_integration, slide_result,
+SLIDES = [slide_title, slide_goal, slide_program_prompt, slide_product_class, slide_product, slide_contract_idea, slide_contract_why, slide_contract_benefits, slide_blank, slide_blank, slide_task, slide_integration, slide_result,
           slide_backlog, slide_classes, slide_reasons, slide_cohesion, slide_coupling, slide_coupling_eur, slide_why, slide_modularization,
           slide_classes_und, slide_refactor_task,
           slide_new_classes, slide_change_separator, slide_change_eur,
