@@ -1,24 +1,21 @@
 # Product
 
-A small C# example for the Design by Contract slides: the class `Product` holds a name, a price per unit and a quantity, and calculates the total price once it has been initialized.
+A small C# example for the Design by Contract slides: the class `Product` holds a name, a price per unit and a quantity, and calculates the total price.
 
 ## Example
 
 ```csharp
 var product = new Product { Name = "Milk", UnitPrice = 2, Quantity = 3 };
 
-product.Initialize();
-
 Console.WriteLine(product.TotalPrice); // 6
 ```
 
 ### Behaviour
 
-| Member | Before `Initialize()` | After `Initialize()` |
-|---|---|---|
-| `Name`, `UnitPrice`, `Quantity` | Can be read and set | Can be read and set |
-| `IsInitialized` | `false` | `true` |
-| `TotalPrice` | Throws `InvalidOperationException` | `UnitPrice` × `Quantity`, follows later changes |
+| Member | Behaviour |
+|---|---|
+| `Name`, `UnitPrice`, `Quantity` | Can be read and set |
+| `TotalPrice` | Read-only: `UnitPrice` × `Quantity`, follows later changes |
 
 `Product` does not check its values: an empty name or a negative price is accepted. The `Good` class in [`ShoppingList/src/ContractExample`](../ShoppingList/src/ContractExample) is the version that rejects invalid values.
 

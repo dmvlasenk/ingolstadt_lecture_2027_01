@@ -7,8 +7,6 @@ var product = new Product
     Quantity = ReadNumber("Quantity: "),
 };
 
-product.Initialize();
-
 Console.WriteLine(string.Create(CultureInfo.InvariantCulture, $"Total Price {product.Name}: {product.TotalPrice:G15}"));
 
 static string ReadText(string prompt)

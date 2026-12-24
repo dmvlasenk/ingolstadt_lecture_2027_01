@@ -15,37 +15,23 @@ public sealed class ProductTests
     }
 
 
-    [Fact(DisplayName = "TotalPrice wird nach dem Aufruf von Initialize() berechnet")]
-    public void AfterInitialization_TotalPriceIsUnitPriceTimesQuantity()
+    [Fact(DisplayName = "TotalPrice ist UnitPrice mal Quantity")]
+    public void TotalPrice_IsUnitPriceTimesQuantity()
     {
         var product = new Product { Name = "Milk", UnitPrice = 2, Quantity = 3 };
-
-        product.Initialize();
 
         Assert.Equal(6, product.TotalPrice);
     }
 
     [Fact(DisplayName = "TotalPrice wird aktualisiert, wenn sich UnitPrice oder Quantity ändert")]
-    public void AfterInitialization_TotalPriceFollowsLaterChanges()
+    public void TotalPrice_FollowsLaterChanges()
     {
         var product = new Product { Name = "Milk", UnitPrice = 2, Quantity = 3 };
-        product.Initialize();
 
         product.UnitPrice = 4;
         Assert.Equal(12, product.TotalPrice);
 
         product.Quantity = 5;
         Assert.Equal(20, product.TotalPrice);
-    }
-
-    [Fact(DisplayName = "IsInitialized ist erst nach dem Aufruf von Initialize() true")]
-    public void IsInitialized_IsTrueOnlyAfterInitialize()
-    {
-        var product = new Product { Name = "Milk", UnitPrice = 2, Quantity = 3 };
-        Assert.False(product.IsInitialized);
-
-        product.Initialize();
-
-        Assert.True(product.IsInitialized);
     }
 }
