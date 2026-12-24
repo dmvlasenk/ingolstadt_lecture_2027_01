@@ -589,3 +589,15 @@ bei unitPrice <= 0
 ## 2026-12-24 14:45:15
 
 commit
+
+## 2026-12-24 14:58:43
+
+let program will ask for product parameters, then write down totalprice as output.
+
+## 2026-12-24 14:59:24
+
+do not create a new class, create product object directly in program.cs
+
+## 2026-12-24 15:01:17
+
+commit

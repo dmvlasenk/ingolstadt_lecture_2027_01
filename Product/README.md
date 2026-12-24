@@ -38,17 +38,26 @@ Run the tests and show the name of each one:
 dotnet test Product.slnx --logger "console;verbosity=normal"
 ```
 
-The console program is only a placeholder that prints `Hello, World!`; it does not use `Product`:
+Run the console program, which asks for the name, unit price and quantity and prints the total price:
 
 ```shell
 dotnet run --project src/Product
 ```
+
+```text
+Name: Milk
+Unit price: 2.5
+Quantity: 3
+Total price: 7.5
+```
+
+Numbers use a decimal point. If an input is not a number, the program asks again.
 
 ## Project structure
 
 | Path | Content |
 |---|---|
 | `src/Product/Product.cs` | The `Product` class |
-| `src/Product/Program.cs` | Placeholder console program |
+| `src/Product/Program.cs` | Console program that reads a product and prints its total price |
 | `tests/Product.Tests` | Unit tests of `Product`, with German display names |
 | `../.editorconfig` | Code style for the whole repository |
