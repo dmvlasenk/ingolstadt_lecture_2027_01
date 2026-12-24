@@ -121,7 +121,6 @@ PRODUCT_CODE = [
     "double UnitPrice { get; set; }",
     "double Quantity { get; set; }",
     "double TotalPrice { get; }",
-    "void Initialize();",
 ]
 
 # The prompt that produced the class Product (shortened, in German)
@@ -131,7 +130,8 @@ PRODUCT_PROMPT = (
     "sie einen TotalPrice, der nur lesbar ist. TotalPrice soll erst berechnet werden, "
     "wenn das Produkt initialisiert wurde. Füge dafür bitte eine Methode Initialize() hinzu.")
 
-PRODUCT_CODE_INITIALIZED = PRODUCT_CODE[:-1] + ["bool IsInitialized { get; }"] + PRODUCT_CODE[-1:]
+# The version with Initialize(), on the backup slide
+PRODUCT_CODE_INITIALIZE = PRODUCT_CODE + ["void Initialize();"]
 
 # Tests of the version with Initialize(), on the backup slide
 PRODUCT_TESTS = [
@@ -169,14 +169,10 @@ PRODUCT_CLASS_TESTS = [
     "TotalPrice ist UnitPrice mal Quantity",
 ]
 
-# Inputs, then the call that checks them: name, then one (constraint, condition) per line
+# Inputs and outputs: name, then one (constraint, condition) per line
 PRODUCT_INPUTS = [("Name", [("nicht leer", "")]), ("UnitPrice", [("> 0", "")]),
-                  ("Quantity", [("> 0", "")]),
-                  ("Initialize()", [("Fehler", " bei"), ("", "UnitPrice ≤ 0 oder"),
-                                    ("", "Quantity ≤ 0")])]
-# Outputs: name, then one (guarantee, condition) per line
-PRODUCT_OUTPUTS = [("TotalPrice", [("> 0", ", wenn initialisiert"), ("Fehler", ", wenn nicht")]),
-                   ("IsInitialized", [("= true", " nach Aufruf von Initialize()")])]
+                  ("Quantity", [("> 0", "")])]
+PRODUCT_OUTPUTS = [("TotalPrice", [("> 0", "")])]
 
 
 PRODUCT_CODE_W = Inches(4.65)  # fits the longest code line
@@ -190,7 +186,7 @@ def product_code_panel(s, x, h, space):
     add_text(s, x + PAD, TOP + PAD, w, Inches(0.4), "public class Product",
              size=DIAGRAM, color=CODE_ACCENT, font=MONO_FONT, bold=True)
     y = TOP + PAD + HEADER
-    rows = [[(line, DIAGRAM, CODE_FG, MONO_FONT, False)] for line in PRODUCT_CODE_INITIALIZED]
+    rows = [[(line, DIAGRAM, CODE_FG, MONO_FONT, False)] for line in PRODUCT_CODE]
     add_rich(s, x + PAD, y, w, TOP + h - PAD - y, rows, space_after=space)
     return y
 
@@ -293,14 +289,14 @@ def slide_product_tests(prs):
     add_panel(s, cx, TOP, cw, ph, CODE_BG)
     add_text(s, cx + PAD, TOP + PAD, cw - 2 * PAD, Inches(0.4), "public class Product",
              size=DIAGRAM, color=CODE_ACCENT, font=MONO_FONT, bold=True)
-    rows = [[(line, DIAGRAM, CODE_FG, MONO_FONT, False)] for line in PRODUCT_CODE]
+    rows = [[(line, DIAGRAM, CODE_FG, MONO_FONT, False)] for line in PRODUCT_CODE_INITIALIZE]
     add_rich(s, cx + PAD, y, cw - 2 * PAD, TOP + ph - PAD - y, rows, space_after=14)
 
     product_tests_card(s, TOP + ph + Inches(0.2), PRODUCT_TESTS)
 
 
-PRODUCT_H = Inches(3.85)    # height of the code panel and the constraint cards
-PRODUCT_SPACE = 15          # points between the code lines
+PRODUCT_H = Inches(2.9)    # height of the code panel and the constraint cards
+PRODUCT_SPACE = 14          # points between the code lines
 
 
 LIST_INDENT = Inches(0.25)
@@ -354,7 +350,8 @@ def product_constraint_cards(s, ix, inputs_label, outputs_label, h=PRODUCT_H):
     and of the outputs of Product. Returns the text boxes of the constraints."""
     w = (M + CW - ix - GAP) // 2
     return (constraint_list_card(s, ix, w, h, inputs_label, PRODUCT_INPUTS, name_w=Inches(1.75))
-            + constraint_list_card(s, ix + w + GAP, w, h, outputs_label, PRODUCT_OUTPUTS))
+            + constraint_list_card(s, ix + w + GAP, w, h, outputs_label, PRODUCT_OUTPUTS,
+                                   name_w=Inches(1.75)))
 
 
 def slide_product(prs):
@@ -368,7 +365,7 @@ def slide_product(prs):
     constraints = product_constraint_cards(s, M + PRODUCT_CODE_W + GAP, "Eingaben", "Ausgaben")
 
     # Bottom: where the checks belong; the answer appears with the last click
-    msg_h = Inches(0.72)
+    msg_h = Inches(1.17)
     qy = TOP + ph + Inches(0.2)
     ay = BOTTOM - msg_h
     add_panel(s, M, qy, CW, msg_h, CARD)

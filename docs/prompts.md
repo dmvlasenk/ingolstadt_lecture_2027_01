@@ -673,3 +673,11 @@ generierte tests for product.cs
 ## 2026-12-24 17:01:35
 
 commit
+
+## 2026-12-24 17:02:44
+
+ändere slide (initilalize muss weg, etc.)
+
+## 2026-12-24 17:06:45
+
+commit
