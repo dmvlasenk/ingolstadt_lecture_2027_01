@@ -534,3 +534,58 @@ totalprice should generate error if product is not initialized.
 ## 2026-12-24 14:07:53
 
 commit
+
+## 2026-12-24 14:13:57
+
+add three tests in slide 3
+Name, UnitPrice und Quantity können gesetzt werden 
+  TotalPrice wird aktualisiert, wenn sich UnitPrice oder Quantity ändert 
+  IsInitialized ist erst nach dem Aufruf von Initialize() true
+
+## 2026-12-24 14:24
+
+new slide after 4: 
+Title: the idea of the contract:
+On the top left block with eingaben ausgaben von slide 4, write preconditions for inputs instead of eingaben. Same for Ausgaben. Then block below ß 
+“If you promise to call Component with the precondition 
+satisfied, then the compnents promise that Ausgaben will fullfill post-condition.”
+
+## 2026-12-24 14:26
+
+on slide 4 make ausgaben as separate block right eingaben, make non-number list for each entry
+
+## 2026-12-24 14:27
+
+make same witdth for both
+
+## 2026-12-24 14:29
+
+dislike. i made in presentation
+
+## 2026-12-24 14:31
+
+can you make a more beatutiful symbol symbol for the list
+
+## 2026-12-24 14:32
+
+make slide 5 analog to slide 4.
+
+## 2026-12-24 14:32
+
+i do not want to have code here!
+
+## 2026-12-24 14:34
+
+make format of below block like on slide 9,
+
+## 2026-12-24 14:41:03
+
+in eingaben add initialize generate error if UnitPrice>=0 or Quantitity>=0
+
+## 2026-12-24 14:42:40
+
+bei unitPrice <= 0
+
+## 2026-12-24 14:45:15
+
+commit

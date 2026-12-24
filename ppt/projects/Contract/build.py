@@ -17,6 +17,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))  # shared modules
 
+from pptx.oxml.ns import qn  # noqa: E402
+
 from deck_cli import run  # noqa: E402
 from deck_style import *  # noqa: E402,F403
 
@@ -147,11 +149,21 @@ PRODUCT_TESTS = [
     "TotalPrice wird aktualisiert, wenn sich UnitPrice oder Quantity ändert",
 ]
 
-# Inputs and their constraints; the constraints appear one per click
-PRODUCT_INPUTS = [("Name", "nicht leer"), ("UnitPrice", "> 0"), ("Quantity", "> 0")]
-# Outputs: name, guarantee and its condition (or "")
-PRODUCT_OUTPUTS = [("TotalPrice", "> 0", ", wenn initialisiert, sonst ", "Fehler"),
-                   ("IsInitialized", "= true", " nach Aufruf von Initialize()")]
+# The tests shown together with IsInitialized
+PRODUCT_TESTS_INITIALIZED = [
+    PRODUCT_TESTS[0],
+    PRODUCT_TESTS[3],
+    "IsInitialized ist erst nach dem Aufruf von Initialize() true",
+]
+
+# Inputs, then the call that checks them: name, then one (constraint, condition) per line
+PRODUCT_INPUTS = [("Name", [("nicht leer", "")]), ("UnitPrice", [("> 0", "")]),
+                  ("Quantity", [("> 0", "")]),
+                  ("Initialize()", [("Fehler", " bei"), ("", "UnitPrice ≤ 0 oder"),
+                                    ("", "Quantity ≤ 0")])]
+# Outputs: name, then one (guarantee, condition) per line
+PRODUCT_OUTPUTS = [("TotalPrice", [("> 0", ", wenn initialisiert"), ("Fehler", ", wenn nicht")]),
+                   ("IsInitialized", [("= true", " nach Aufruf von Initialize()")])]
 
 
 PRODUCT_CODE_W = Inches(4.65)  # fits the longest code line
@@ -170,11 +182,22 @@ def product_code_panel(s, x, h, space):
     return y
 
 
+def product_tests_card(s, y, names):
+    """Card from y to the bottom: label on the left, one test name per line."""
+    h = BOTTOM - y
+    label_w, pad = Inches(1.4), Inches(0.15)
+    add_panel(s, M, y, CW, h, CARD)
+    add_text(s, M + PAD, y + pad, label_w, h - 2 * pad, "Generierte Tests", size=DIAGRAM,
+             color=MUTED, bold=True, anchor=MSO_ANCHOR.MIDDLE)
+    rows = [[(name, SMALL, INK, BODY_FONT, False)] for name in names]
+    add_rich(s, M + PAD + label_w, y + pad, CW - 2 * PAD - label_w, h - 2 * pad, rows, space_after=2)
+
+
 def slide_product_prompt(prs):
     """The example class as Claude wrote it: the prompt on the left, one requirement per
-    line, the public members with IsInitialized on the right."""
+    line, the public members with IsInitialized on the right, names of tests below."""
     s = new_slide(prs, "Beispiel: Klasse Product")
-    ph = Inches(4.75)
+    ph = Inches(4.1)
     pw = CW - GAP - PRODUCT_CODE_W
 
     # Prompt card (left)
@@ -183,11 +206,13 @@ def slide_product_prompt(prs):
     rows = [[(PRODUCT_PROMPT_INTRO, BODY, INK, BODY_FONT, False)]]
     rows += [[(member, BODY, ACCENT, BODY_FONT, True), (text, BODY, INK, BODY_FONT, False)]
              for member, text in PRODUCT_REQUIREMENTS]
-    add_rich(s, M + PAD, y, pw - 2 * PAD, TOP + ph - PAD - y, rows, space_after=12)
+    add_rich(s, M + PAD, y, pw - 2 * PAD, TOP + ph - PAD - y, rows, space_after=5)
 
     # Code panel (right)
     cx = M + pw + GAP
-    product_code_panel(s, cx, ph, space=18)
+    product_code_panel(s, cx, ph, space=16)
+
+    product_tests_card(s, TOP + ph + Inches(0.2), PRODUCT_TESTS_INITIALIZED)
 
 
 def slide_product_tests(prs):
@@ -211,53 +236,76 @@ def slide_product_tests(prs):
     rows = [[(line, DIAGRAM, CODE_FG, MONO_FONT, False)] for line in PRODUCT_CODE]
     add_rich(s, cx + PAD, y, cw - 2 * PAD, TOP + ph - PAD - y, rows, space_after=14)
 
-    # Generated tests (bottom): label on the left, one test name per line
-    ty = TOP + ph + Inches(0.2)
-    th = BOTTOM - ty
-    label_w, pad = Inches(1.4), Inches(0.15)
-    add_panel(s, M, ty, CW, th, CARD)
-    add_text(s, M + PAD, ty + pad, label_w, th - 2 * pad, "Generierte Tests", size=DIAGRAM,
-             color=MUTED, bold=True, anchor=MSO_ANCHOR.MIDDLE)
-    rows = [[(name, SMALL, INK, BODY_FONT, False)] for name in PRODUCT_TESTS]
-    add_rich(s, M + PAD + label_w, ty + pad, CW - 2 * PAD - label_w, th - 2 * pad, rows, space_after=2)
+    product_tests_card(s, TOP + ph + Inches(0.2), PRODUCT_TESTS)
+
+
+PRODUCT_H = Inches(3.85)    # height of the code panel and the constraint cards
+PRODUCT_SPACE = 15          # points between the code lines
+
+
+LIST_INDENT = Inches(0.25)
+
+
+def bullet_item(p):
+    """Turn the paragraph into a list item with a small ACCENT square, like in the
+    Architecture deck."""
+    pPr = p._p.get_or_add_pPr()
+    pPr.set("marL", str(int(LIST_INDENT)))
+    pPr.set("indent", str(-int(LIST_INDENT)))
+    color = pPr.makeelement(qn("a:buClr"), {})
+    color.append(color.makeelement(qn("a:srgbClr"), {"val": str(ACCENT)}))
+    pPr.append(color)
+    pPr.append(pPr.makeelement(qn("a:buFont"), {"typeface": "Arial"}))
+    pPr.append(pPr.makeelement(qn("a:buChar"), {"char": "▪"}))
+
+
+def constraint_list_card(s, x, w, h, label, entries, name_w=None):
+    """Card with a label and a bullet list of entries (name, [(constraint, condition), ...]).
+    With name_w the first constraint is on the line of its name, in a column that far from
+    the left, and further lines are below the name; otherwise all constraints are below the
+    name. Returns their text boxes."""
+    add_panel(s, x, TOP, w, h, CARD)
+    x, w = x + PAD, w - 2 * PAD
+    text_w = w + Inches(0.1)  # slightly into the right padding: the longest line just fits
+    add_text(s, x, TOP + PAD, text_w, Inches(0.35), label, size=DIAGRAM, color=ACCENT, bold=True)
+    line_h, gap = Inches(0.41), Inches(0.12)
+    y = TOP + PAD + Inches(0.45)
+    constraints = []
+    for name, items in entries:
+        box = add_text(s, x, y, name_w or w, line_h, name, size=BODY, color=INK)
+        bullet_item(box.text_frame.paragraphs[0])
+        if not name_w:
+            y += line_h
+        rows = [([(constraint, BODY, ACCENT, BODY_FONT, True)] if constraint else [])
+                + ([(condition, BODY, INK, BODY_FONT, False)] if condition else [])
+                for constraint, condition in items]
+        # A single line starts in the column; of several only the first one is indented to it
+        dx = name_w if name_w and len(items) == 1 else LIST_INDENT
+        box = add_rich(s, x + dx, y, text_w - dx, len(items) * line_h, rows, space_after=0)
+        if name_w and len(items) > 1:
+            box.text_frame.paragraphs[0]._p.get_or_add_pPr().set("indent", str(int(name_w - dx)))
+        constraints.append(box)
+        y += len(items) * line_h + gap
+    return constraints
+
+
+def product_constraint_cards(s, ix, inputs_label, outputs_label, h=PRODUCT_H):
+    """Two equally wide cards from ix to the right margin: the constraints of the inputs
+    and of the outputs of Product. Returns the text boxes of the constraints."""
+    w = (M + CW - ix - GAP) // 2
+    return (constraint_list_card(s, ix, w, h, inputs_label, PRODUCT_INPUTS, name_w=Inches(1.75))
+            + constraint_list_card(s, ix + w + GAP, w, h, outputs_label, PRODUCT_OUTPUTS))
 
 
 def slide_product(prs):
-    """The constraints: on the left the public members on a code panel, on the right
-    the inputs, each level with its code line, and the outputs; below the question where
-    the checks belong. Each click shows the next constraint, the last one the answer."""
+    """The constraints: on the left the public members on a code panel, next to it
+    one card with the inputs and one with the outputs; below the question where the
+    checks belong. Each click shows the constraints of the next entry, the last one the
+    answer."""
     s = new_slide(prs, "Einschränkungen für Ein- und Ausgaben")
-    ph = Inches(3.85)
-    space = 15              # points between the code lines
-    pitch = Pt(DIAGRAM * 1.172 + space)  # Consolas line height plus the space
-
-    # Code panel (left)
-    y = product_code_panel(s, M, ph, space)
-    ty = y - Pt(5.5)        # larger text on the baseline of its code line
-
-    # Card (right): the inputs, below them the outputs
-    dx = M + PRODUCT_CODE_W + GAP
-    dw = M + CW - dx
-    add_panel(s, dx, TOP, dw, ph, CARD)
-    x, w, name_w = dx + PAD, dw - 2 * PAD, Inches(1.75)
-    label_h, line_h = Inches(0.35), Inches(0.45)
-    constraints = []
-
-    def constraint_row(y, name, *parts):
-        """The parts alternate between highlighted constraint and plain condition."""
-        add_text(s, x, y, name_w, line_h, name, size=BODY, color=INK)
-        row = [(part, BODY, INK if i % 2 else ACCENT, BODY_FONT, i % 2 == 0)
-               for i, part in enumerate(parts)]
-        constraints.append(add_rich(s, x + name_w, y, w - name_w, line_h,
-                                    [row], space_after=0))
-
-    add_text(s, x, TOP + PAD, w, label_h, "Eingaben", size=DIAGRAM, color=ACCENT, bold=True)
-    for i, (name, constraint) in enumerate(PRODUCT_INPUTS):
-        constraint_row(ty + i * pitch, name, constraint)
-    oy = ty + len(PRODUCT_INPUTS) * pitch + Inches(0.1)
-    add_text(s, x, oy, w, label_h, "Ausgaben", size=DIAGRAM, color=ACCENT, bold=True)
-    for i, output in enumerate(PRODUCT_OUTPUTS):
-        constraint_row(oy + label_h + i * line_h, *output)
+    ph = PRODUCT_H
+    product_code_panel(s, M, ph, PRODUCT_SPACE)
+    constraints = product_constraint_cards(s, M + PRODUCT_CODE_W + GAP, "Eingaben", "Ausgaben")
 
     # Bottom: where the checks belong; the answer appears with the last click
     msg_h = Inches(0.72)
@@ -275,6 +323,21 @@ def slide_product(prs):
     answer.name = "Answer"
 
     appear_on_click(s, *constraints, answer)
+
+
+# The contract as a mutual promise: what the caller and what the component guarantees
+CONTRACT_IDEA = ("Wenn Sie versprechen, die Komponente nur mit erfüllter Vorbedingung aufzurufen,",
+                 "dann verspricht die Komponente, dass die Ausgaben die Nachbedingung erfüllen.")
+
+
+def slide_contract_idea(prs):
+    """The idea of the contract: the two cards of the slide before without the
+    code, as pre- and postconditions, below them the mutual promise."""
+    s = new_slide(prs, "Die Idee des Vertrags")
+    product_constraint_cards(s, M, "Vorbedingungen für die Eingaben",
+                             "Nachbedingungen für die Ausgaben",
+                             h=BOTTOM - STRATEGY_H - GAP - TOP)
+    strategy_message(s, CONTRACT_IDEA)
 
 
 COMMAND = "bill.exe Input.txt Output.txt"
@@ -1416,7 +1479,7 @@ def slide_summary(prs):
     appear_on_click(s, *takeaways)
 
 
-SLIDES = [slide_title, slide_goal, slide_product_prompt, slide_product, slide_blank, slide_blank, slide_task, slide_integration, slide_result,
+SLIDES = [slide_title, slide_goal, slide_product_prompt, slide_product, slide_contract_idea, slide_blank, slide_blank, slide_task, slide_integration, slide_result,
           slide_backlog, slide_classes, slide_reasons, slide_cohesion, slide_coupling, slide_coupling_eur, slide_why, slide_modularization,
           slide_classes_und, slide_refactor_task,
           slide_new_classes, slide_change_separator, slide_change_eur,

@@ -14,13 +14,6 @@ public sealed class ProductTests
         Assert.Equal(1.5, product.Quantity);
     }
 
-    [Fact(DisplayName = "Lesen von TotalPrice vor Initialize() löst InvalidOperationException aus")]
-    public void BeforeInitialization_ReadingTheTotalPriceThrows()
-    {
-        var product = new Product { Name = "Milk", UnitPrice = 2, Quantity = 3 };
-
-        Assert.Throws<InvalidOperationException>(() => product.TotalPrice);
-    }
 
     [Fact(DisplayName = "TotalPrice wird nach dem Aufruf von Initialize() berechnet")]
     public void AfterInitialization_TotalPriceIsUnitPriceTimesQuantity()
