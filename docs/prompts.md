@@ -1032,3 +1032,41 @@ Invariante verletzt → Schuld hat die Komponente: Account.
 ## 2026-12-25 16:09:56
 
 commit
+
+## 2026-12-25 16:10:24
+
+Schreibe Tests für die Klasse Account. Leite die Tests nur aus dem folgenden Vertrag ab, nicht aus der Implementierung. Ändere Account.cs nicht.
+
+Account(decimal initialBalance):
+- Vorbedingung: initialBalance ≥ 0
+- Nachbedingung: Balance == initialBalance
+
+void Withdraw(decimal withdrawal):
+- Vorbedingung: withdrawal > 0 und withdrawal ≤ Balance
+- Nachbedingung: Balance == old Balance – withdrawal
+
+## 2026-12-25 16:14:06
+
+добавь тесты где форбедининги нарушаются!
+
+## 2026-12-25 16:15:59
+
+как мне вывести только имена тестов и инфу упал или нет 
+dotnet test Account/Account.slnx --logger "console;verbosity=normal"
+
+выдает слишком много типа 
+
+   C:\DmitrySoft\ingolstadt_lecture_2027_01\Account\tests\Account.Tests\AccountTests.cs(99): error TESTERROR: 
+      Withdraw: verletzte Vorbedingung wird abgelehnt, Balance bleibt gleich(initialBalance: 100, withdrawal: 0) (< 1ms)
+      : Fehlermeldung: Assert.ThrowsAny() Failure: No exception was thrown
+      Expected: typeof(System.ArgumentException)
+      Stapelverfolgung:
+         at AccountTests.Withdraw_PreconditionViolated_ThrowsAndKeepsBalance(Decimal initialBalance, Decimal withdrawal)
+       in C:\DmitrySoft\ingolstadt_lecture_2027_01\Account\tests\Account.Tests\AccountTests.cs:line 99
+         at InvokeStub_AccountTests.Withdraw_PreconditionViolated_ThrowsAndKeepsBalance(Object, Span`1)
+         at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Ob
+      ject[] parameters, CultureInfo culture)
+
+## 2026-12-25 16:24:35
+
+commit
