@@ -180,7 +180,7 @@ def code_lines(slide, x, y, w, h, lines, *, size=CODE, highlight_last_field=Fals
 
 
 def class_box(slide, x, y, w, h, name, description=(), *, wrap=True, red=False,
-              accent=False, mark=None):
+              accent=False, mark=None, size=18):
     """Class box: the class name and, below it, smaller description lines.
     red: highlighted as affected by a change; accent: highlighted as the new key part;
     mark: a word shown in bold accent colour wherever it occurs in the description."""
@@ -195,16 +195,16 @@ def class_box(slide, x, y, w, h, name, description=(), *, wrap=True, red=False,
     tf.margin_left = tf.margin_right = Inches(0.04)
     name_color = HL_TEXT if red else ACCENT if accent else INK
     desc_color = HL_DESC if red else MUTED
-    rows = [[(name, 18, name_color, MONO_FONT, True)]]
+    rows = [[(name, size, name_color, MONO_FONT, True)]]
     for line in description:
         parts = re.split(rf"\b({re.escape(mark)})\b", line) if mark else [line]
-        rows.append([(part, 18, ACCENT if part == mark else desc_color, BODY_FONT,
+        rows.append([(part, size, ACCENT if part == mark else desc_color, BODY_FONT,
                       part == mark) for part in parts if part])
     for i, runs in enumerate(rows):
         p = tf.paragraphs[0] if i == 0 else tf.add_paragraph()
         p.alignment = PP_ALIGN.CENTER
-        for text, size, color, font, bold in runs:
-            add_run(p, text, size, color, font, bold)
+        for text, pt, color, font, bold in runs:
+            add_run(p, text, pt, color, font, bold)
     return box
 
 
@@ -218,10 +218,10 @@ def arrow(slide, x1, y1, x2, y2):
     return c
 
 
-def call_label(slide, x, y, w, number, call, result=None, h=Inches(0.6), inline=False):
+def call_label(slide, x, y, w, number, call, result=None, h=Inches(0.6), inline=False,
+               size=18):
     """Call label: '<n>  call(args)' and, if there is a result, '-> result' below it,
     or behind it on the same line if inline."""
-    size = 18
     rows = [[(f"{number}  ", size, ACCENT, BODY_FONT, True),
              (call, size, INK, BODY_FONT, False)]]
     if result and inline:
@@ -241,7 +241,7 @@ def line(slide, x1, y1, x2, y2):
     return c
 
 
-def goal_cards(slide, goal, label, questions):
+def goal_cards(slide, goal, label, questions, label_size=18):
     """Goal slide of a talk: the goal (two lines) in a card, below it a second card with
     a small label in capitals and the numbered guiding questions."""
     goal_h = Inches(1.25)
@@ -253,7 +253,7 @@ def goal_cards(slide, goal, label, questions):
     cy = TOP + goal_h + GAP
     add_panel(slide, M, cy, CW, BOTTOM - cy, CARD)
     label_h = Inches(0.35)
-    add_text(slide, tx, cy + PAD, tw, label_h, label.upper(), size=18, color=MUTED, bold=True)
+    add_text(slide, tx, cy + PAD, tw, label_h, label.upper(), size=label_size, color=MUTED, bold=True)
     # the questions share the rest of the card in equal rows
     y = cy + PAD + label_h
     row_h = (BOTTOM - PAD - y) // len(questions)
