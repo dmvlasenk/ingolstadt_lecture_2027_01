@@ -6,6 +6,7 @@ Slide decks for the trial lecture and the C# example program used in them.
 |---|---|
 | `ShoppingList` | The example program: a shopping list that prints an invoice; see [ShoppingList/README.md](ShoppingList/README.md) |
 | `Product` | A small class example for the Design by Contract slides; see [Product/README.md](Product/README.md) |
+| `Account` | A small console program that simulates withdrawals at a cash machine; see [Account/README.md](Account/README.md) |
 | `ppt` | Slide decks (one folder per deck) and the scripts that build and preview them |
 | `.claude/rules` | Coding rules: SOLID, modules, tests, C# conventions |
 | `.editorconfig` | Code style for the whole repository |

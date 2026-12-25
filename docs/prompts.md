@@ -890,3 +890,29 @@ Fehler früh finden: die verletzte Bedingung zeigt die Ursache
 ## 2026-12-25 14:18
 
 commit
+
+## 2026-12-25 14:22
+
+сделай гит тэг "Product" чтобы его на гитхабе тоже было видно
+
+## 2026-12-25 14:25
+
+Schreibe ein C#-Konsolenprogramm , das das Abheben von Geld an einem Geldautomaten simuliert.
+Eingabe: Anfangssaldo, danach beliebig viele Abhebungsbeträge
+Berechnung: Saldo = Saldo – Betrag
+Ausgabe: der aktuelle Saldo nach jeder Abhebung
+Struktur: Die gesamte Kontologik soll in einer eigenen Klasse Account stehen (Account.cs).
+
+Quellcode soll in ordner Account sein (analog to Product)
+
+## 2026-12-25 14:29
+
+объяви дополнительно геттер для Balance
+
+## 2026-12-25 14:29
+
+я не хочу record, я хочу class
+
+## 2026-12-25 14:31
+
+commit
