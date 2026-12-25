@@ -8,9 +8,9 @@ if (ReadAmount("Initial balance: ") is not { } initialBalance)
 
 var account = new Account(initialBalance);
 
-while (ReadAmount("Withdrawal (empty line to quit): ") is { } amount)
+while (ReadAmount("Withdrawal (empty line to quit): ") is { } withdrawal)
 {
-    account = account.Withdraw(amount);
+    account.Withdraw(withdrawal);
     Console.WriteLine(string.Create(CultureInfo.InvariantCulture, $"Balance: {account.Balance}"));
 }
 

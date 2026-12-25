@@ -11,7 +11,9 @@ public sealed class AccountTests
     [Fact(DisplayName = "Withdraw zieht den Betrag vom Saldo ab")]
     public void Withdraw_SubtractsAmountFromBalance()
     {
-        var account = new Account(100m).Withdraw(30.50m);
+        var account = new Account(100m);
+
+        account.Withdraw(30.50m);
 
         Assert.Equal(69.50m, account.Balance);
     }
@@ -19,7 +21,10 @@ public sealed class AccountTests
     [Fact(DisplayName = "Mehrere Abhebungen werden nacheinander abgezogen")]
     public void Withdraw_SeveralTimes_SubtractsEveryAmount()
     {
-        var account = new Account(100m).Withdraw(30m).Withdraw(20m);
+        var account = new Account(100m);
+
+        account.Withdraw(30m);
+        account.Withdraw(20m);
 
         Assert.Equal(50m, account.Balance);
     }

@@ -151,7 +151,7 @@ ACCOUNT_PROGRAM = [
     'var account = new Account(...);',
     'while (...)',
     '{',
-    '    account = account.Withdraw(...);',
+    '    account.Withdraw(...);',
     '    var balance = account.Balance;',
     '}',
 ]
@@ -159,15 +159,15 @@ ACCOUNT_PROGRAM = [
 # What this program does with Account up to the first withdrawal of the example run
 # (ACCOUNT_RUN): messages of sequence_diagram
 ACCOUNT_CALLS = [
-    ("new Account(100)", False, None),
-    ("Withdraw(30)", False, None),
+    ("new Account(initialBalance: 2000)", False, None),
+    ("Withdraw(withdrawal: 500)", False, None),
     ("Balance.get()", False, None),
-    ("70", True, None),
+    ("1500", True, None),
 ]
 
 # Inputs and outputs: name, then one (constraint, condition) per line
 ACCOUNT_INPUTS = [("initialBalance", [("≥ 0", "")]),
-                  ("amount", [("> 0, ≤ Balance", "")])]
+                  ("withdrawal", [("> 0, ≤ Balance", "")])]
 ACCOUNT_OUTPUTS = [("Balance", [("≥ 0", "")])]
 
 
@@ -197,8 +197,8 @@ PROGRAM_PROMPT = [
 ]
 
 # Example run of the Account program (its withdrawal prompt shortened to fit the panel)
-ACCOUNT_RUN = ["Initial balance: 100", "Withdrawal: 30", "Balance: 70",
-               "Withdrawal: 20", "Balance: 50"]
+ACCOUNT_RUN = ["Initial balance: 2000", "Withdrawal: 500", "Balance: 1500",
+               "Withdrawal: 300", "Balance: 1200"]
 
 
 
@@ -273,11 +273,12 @@ def sequence_diagram(s, x, y, w, h, calls, roles=None):
             arrow(s, x2, ay, x1, ay).line.dash_style = MSO_LINE.DASH
         else:
             arrow(s, x1, ay, x2, ay)
-        add_text(s, x1 + I(0.15), ay - I(0.38), I(2.4), I(0.33), label, size=DIAGRAM,
+        label_w = I(2.4) if check else x2 - x1 - I(0.15)
+        add_text(s, x1 + I(0.15), ay - I(0.38), label_w, I(0.33), label, size=DIAGRAM,
                  color=ACCENT if returned else INK, bold=returned)
         if check:
             condition, holds = check
-            checks.append(add_rich(s, x1 + I(2.7), ay - I(0.38), I(1.1), I(0.33), [
+            checks.append(add_rich(s, x1 + I(2.5), ay - I(0.38), I(1.15), I(0.33), [
                 [(f"{condition} ", DIAGRAM, ACCENT, BODY_FONT, True),
                  ("✓" if holds else "✗", DIAGRAM, OK_GREEN if holds else CROSS_RED,
                   "Segoe UI Symbol", True)]], space_after=0))
@@ -290,7 +291,7 @@ def slide_account_class(prs):
     its calls to the class Account."""
     s = new_slide(prs, "Ablauf des Programms")
     h = Inches(3.1)         # fits the program
-    dw = Inches(5.7)        # leaves room for the longest code line
+    dw = Inches(6.3)        # leaves room for the longest code line
     pw = CW - GAP - dw
 
     add_panel(s, M, TOP, pw, h, CODE_BG)
@@ -380,29 +381,23 @@ def constraint_list_card(s, x, w, h, label, entries, name_w=None, top=TOP):
     return constraints
 
 
-def account_constraint_cards(s, ix, inputs_label, outputs_label, h=ACCOUNT_H, inputs_w=None,
-                             top=TOP):
-    """Two cards from ix to the right margin: the constraints of the inputs and of the
-    outputs of Account; equally wide unless inputs_w is given. Returns the text boxes of
-    the constraints."""
-    total = M + CW - ix - GAP
-    iw = inputs_w or total // 2
-    return (constraint_list_card(s, ix, iw, h, inputs_label, ACCOUNT_INPUTS, name_w=Inches(2.22),
-                                 top=top)
-            + constraint_list_card(s, ix + iw + GAP, total - iw, h, outputs_label,
-                                   ACCOUNT_OUTPUTS, name_w=Inches(1.45), top=top))
+INPUT_NAME_W = Inches(2.22)  # fits "initialBalance"
 
 
 def slide_account(prs):
     """The constraints: on the left the sequence diagram of the slide before, next to it
-    one card with the inputs and one with the outputs; below the question where the
+    a card with the inputs above one with the outputs; below the question where the
     checks belong. Each click shows the constraints of the next entry, the last one the
     answer."""
     s = new_slide(prs, "Einschränkungen für Ein- und Ausgaben")
     ph = ACCOUNT_H
-    sequence_diagram(s, M, TOP, PRODUCT_CODE_W, ph, ACCOUNT_CALLS)
-    constraints = account_constraint_cards(s, M + PRODUCT_CODE_W + GAP, "Eingaben", "Ausgaben",
-                                           inputs_w=Inches(4.6))  # fits the longest constraint
+    w = Inches(4.6)         # fits the longest constraint
+    x, h = M + CW - w, (ph - GAP) // 2
+    sequence_diagram(s, M, TOP, CW - GAP - w, ph, ACCOUNT_CALLS)
+    constraints = (
+        constraint_list_card(s, x, w, h, "Eingaben", ACCOUNT_INPUTS, name_w=INPUT_NAME_W)
+        + constraint_list_card(s, x, w, h, "Ausgaben", ACCOUNT_OUTPUTS, name_w=INPUT_NAME_W,
+                               top=TOP + h + GAP))
 
     # Bottom: where the checks belong; the answer appears with the last click
     msg_h = ACCOUNT_MSG_H
@@ -446,19 +441,21 @@ def slide_contract_idea(prs):
     idea.text_frame.vertical_anchor = MSO_ANCHOR.MIDDLE
 
     top = TOP + qh + GAP
-    account_constraint_cards(s, M, "Vorbedingungen für die Account-Eingaben",
-                             "Nachbedingungen für die Account-Ausgaben",
-                             h=BOTTOM - STRATEGY_H - GAP - top, top=top)
+    w, h = (CW - GAP) // 2, BOTTOM - STRATEGY_H - GAP - top
+    constraint_list_card(s, M, w, h, "Vorbedingungen für die Account-Eingaben",
+                         ACCOUNT_INPUTS, name_w=INPUT_NAME_W, top=top)
+    constraint_list_card(s, M + w + GAP, w, h, "Nachbedingungen für die Account-Ausgaben",
+                         ACCOUNT_OUTPUTS, name_w=Inches(1.45), top=top)
     strategy_message(s, CONTRACT_IDEA)
 
 
 # The example: what Program does with Account and what comes back: (label, is it the
 # returned value, (pre- or postcondition, whether it holds) or None)
 CONTRACT_CALLS = [
-    ("new Account(100)", False, ("≥ 0", True)),
-    ("Withdraw(150)", False, ("≤ 100", False)),
+    ("new Account(2000)", False, ("≥ 0", True)),
+    ("Withdraw(2500)", False, ("≤ 2000", False)),
     ("Balance.get()", False, None),
-    ("–50", True, ("≥ 0", False)),
+    ("–500", True, ("≥ 0", False)),
 ]
 
 # Who is to blame when a condition is violated: (condition, remark, who, class)
@@ -489,8 +486,8 @@ def slide_contract_why(prs):
     qy, qh = TOP, STRATEGY_H
     add_panel(s, M, qy, CW, qh, CARD)
     question = add_rich(s, M + PAD, qy, CW - 2 * PAD, qh, [
-        [("Beispiel: initialBalance = 100, amount = 150  →  ", BODY, INK, BODY_FONT, False),
-         ("Balance = –50", BODY, ACCENT, BODY_FONT, True)],
+        [("Beispiel: initialBalance = 2000, withdrawal = 2500  →  ", BODY, INK, BODY_FONT, False),
+         ("Balance = –500", BODY, ACCENT, BODY_FONT, True)],
         [("Wer hat den Fehler gemacht?", BODY, INK, BODY_FONT, True)]], space_after=0)
     question.text_frame.vertical_anchor = MSO_ANCHOR.MIDDLE
 

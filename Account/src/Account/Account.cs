@@ -7,8 +7,11 @@ internal sealed class Account
     }
 
     /// <summary>The current balance.</summary>
-    public decimal Balance { get; }
+    public decimal Balance { get; private set; }
 
-    /// <summary>Returns the account after the amount has been withdrawn.</summary>
-    public Account Withdraw(decimal amount) => new(Balance - amount);
+    /// <summary>Subtracts the withdrawal from the balance.</summary>
+    public void Withdraw(decimal withdrawal)
+    {
+        Balance = Balance - withdrawal;
+    }
 }

@@ -13,11 +13,11 @@ dotnet run --project src/Account
 ```
 
 ```text
-Initial balance: 100
+Initial balance: 2000
 Withdrawal (empty line to quit): 30.50
-Balance: 69.50
+Balance: 1969.50
 Withdrawal (empty line to quit): 20
-Balance: 49.50
+Balance: 1949.50
 Withdrawal (empty line to quit):
 ```
 
@@ -33,10 +33,10 @@ dotnet test Account.slnx
 
 | Member | Behaviour |
 |---|---|
-| `Balance` | The current balance, read-only |
-| `Withdraw(amount)` | Returns the account with the new balance: `Balance` − `amount` |
+| `Balance` | The current balance; can only be changed by `Withdraw` |
+| `Withdraw(withdrawal)` | Sets the new balance: `Balance` = `Balance` − `withdrawal` |
 
-`Account` does not check its values: a negative amount or a withdrawal larger than the balance is accepted.
+`Account` does not check its values: a negative withdrawal or one larger than the balance is accepted.
 
 ## Project structure
 
