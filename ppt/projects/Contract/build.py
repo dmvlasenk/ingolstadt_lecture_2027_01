@@ -241,7 +241,8 @@ def sequence_diagram(s, x, y, w, h, calls, roles=None):
     Returns the text boxes of the conditions."""
     I = Inches
     head_w, head_h, bar_w = I(1.9), I(0.75) if roles else I(0.5), I(0.16)
-    step = (h - head_h - I(0.1)) // len(calls)
+    tail = I(0.1) if calls[-1][1] else I(0.4)  # room for the bar of a last call without answer
+    step = (h - head_h - tail) // len(calls)
     caller_x, component_x = x + head_w // 2, x + w - head_w // 2
     for i, (cx, name) in enumerate(((caller_x, "Program"), (component_x, "Account"))):
         lifeline = line(s, cx, y + head_h, cx, y + h)
@@ -419,7 +420,11 @@ def slide_account(prs):
 
 # The contract as a mutual promise: what the caller and what the component guarantees
 CONTRACT_IDEA = ("Wenn Sie versprechen, die Komponente nur mit erfüllter Vorbedingung aufzurufen,",
-                 "dann verspricht die Komponente, dass die Ausgaben die Nachbedingung erfüllen.")
+                 "dann verspricht die Komponente, dass nach dem Aufruf die Nachbedingung gilt.")
+
+# What holds after each call: name, then one (constraint, condition) per line
+ACCOUNT_POSTCONDITIONS = [("new Account:", [("Balance == initialBalance", "")]),
+                          ("Withdraw:", [("Balance == old Balance – withdrawal", "")])]
 
 
 # Bertrand Meyer's idea in our own words (a paraphrase, so no quotation marks and "Vgl.")
@@ -430,8 +435,9 @@ CONTRACT_SOURCE = ("Vgl. Meyer, B. (1997): Object-Oriented Software Construction
 
 
 def slide_contract_idea(prs):
-    """The idea of the contract: on top how Meyer defines it, below it the two cards of the slide
-    before as pre- and postconditions, at the bottom the mutual promise."""
+    """The idea of the contract: on top how Meyer defines it, below it the inputs of the
+    slide before as preconditions and the postconditions of each call, at the bottom the
+    mutual promise."""
     s = new_slide(prs, "Design by Contract")
     qh = Inches(1.45)
     add_panel(s, M, TOP, CW, qh, CARD)
@@ -444,8 +450,8 @@ def slide_contract_idea(prs):
     w, h = (CW - GAP) // 2, BOTTOM - STRATEGY_H - GAP - top
     constraint_list_card(s, M, w, h, "Vorbedingungen für die Account-Eingaben",
                          ACCOUNT_INPUTS, name_w=INPUT_NAME_W, top=top)
-    constraint_list_card(s, M + w + GAP, w, h, "Nachbedingungen für die Account-Ausgaben",
-                         ACCOUNT_OUTPUTS, name_w=Inches(1.45), top=top)
+    constraint_list_card(s, M + w + GAP, w, h, "Nachbedingungen",
+                         ACCOUNT_POSTCONDITIONS, top=top)
     strategy_message(s, CONTRACT_IDEA)
 
 
@@ -455,7 +461,7 @@ CONTRACT_CALLS = [
     ("new Account(2000)", False, ("≥ 0", True)),
     ("Withdraw(2500)", False, ("≤ 2000", False)),
     ("Balance.get()", False, None),
-    ("–500", True, ("≥ 0", False)),
+    ("–500", True, None),
 ]
 
 # Who is to blame when a condition is violated: (condition, remark, who, class)
@@ -463,6 +469,8 @@ BLAME = [
     ("Vorbedingung", None, "der Client", "Program"),
     ("Nachbedingung", "(bei erfüllter Vorbedingung)", "die Komponente", "Account"),
 ]
+# The same with the invariant, for the slides after its introduction
+BLAME_INVARIANT = BLAME + [("Invariante", None, "die Komponente", "Account")]
 CONTRACT_BENEFITS = [  # (benefit, explanation)
     ("Klare Verantwortung:", "jede Bedingung gehört genau einer Seite"),
     ("Keine doppelten Prüfungen:", "weniger Code, weniger Komplexität"),
@@ -471,6 +479,39 @@ CONTRACT_BENEFITS = [  # (benefit, explanation)
 ]
 CONTRACT_MOTTO = ("Ohne Vertrag gibt es ein falsches Ergebnis.",
                   "Mit Vertrag gibt es einen Verantwortlichen.")
+
+
+def blame_table(s, x, y, w, h, col, entries=BLAME):
+    """Card with a small table: which violated condition is whose fault. col: width of the
+    first column. Returns it as one group."""
+    I = Inches
+    tx, tw = x + PAD, w - 2 * PAD
+    head_h = I(0.35)
+    table = [add_panel(s, x, y, w, h, CARD)]
+    for label_x, label in ((tx, "Verletzt"), (tx + col, "Schuld hat")):
+        table.append(add_text(s, label_x, y + PAD, tw - col, head_h, label, size=DIAGRAM,
+                              color=ACCENT, bold=True))
+    row_y = y + PAD + head_h + I(0.1)
+    row_h = (y + h - I(0.05) - row_y) // len(entries)
+    for i, (condition, remark, who, cls) in enumerate(entries):
+        ry = row_y + i * row_h
+        rule = line(s, tx, ry, tx + tw, ry)
+        rule.line.color.rgb = CARD_LINE
+        rule.line.width = CARD_BORDER
+        rule._element.remove(rule._element.find(qn("p:style")))  # no theme shadow
+        rows = [[(condition, BODY, INK, BODY_FONT, False)]]
+        if remark:
+            rows.append([(remark, DIAGRAM, MUTED, BODY_FONT, False)])
+        cell = add_rich(s, tx, ry, col, row_h, rows, space_after=0)
+        cell.text_frame.vertical_anchor = MSO_ANCHOR.MIDDLE
+        blamed = add_rich(s, tx + col, ry, tw - col, row_h, [
+            [(f"{who}:", BODY, ACCENT, BODY_FONT, True)],
+            [(cls, BODY, INK, MONO_FONT, True)]], space_after=0)
+        blamed.text_frame.vertical_anchor = MSO_ANCHOR.MIDDLE
+        table += [rule, cell, blamed]
+    table = s.shapes.add_group_shape(table)
+    table.name = "Blame"
+    return table
 
 
 def slide_contract_why(prs):
@@ -500,32 +541,7 @@ def slide_contract_why(prs):
     # Right: who is to blame
     bx = M + dw + GAP
     w = M + CW - bx
-    tx, tw, col = bx + PAD, w - 2 * PAD, I(3.33)
-    head_h = I(0.35)
-    table = [add_panel(s, bx, y, w, h, CARD)]
-    for x, label in ((tx, "Verletzt"), (tx + col, "Schuld hat")):
-        table.append(add_text(s, x, y + PAD, tw - col, head_h, label, size=DIAGRAM,
-                              color=ACCENT, bold=True))
-    row_y = y + PAD + head_h + I(0.1)
-    row_h = (y + h - I(0.05) - row_y) // len(BLAME)
-    for i, (condition, remark, who, cls) in enumerate(BLAME):
-        ry = row_y + i * row_h
-        rule = line(s, tx, ry, tx + tw, ry)
-        rule.line.color.rgb = CARD_LINE
-        rule.line.width = CARD_BORDER
-        rule._element.remove(rule._element.find(qn("p:style")))  # no theme shadow
-        rows = [[(condition, BODY, INK, BODY_FONT, False)]]
-        if remark:
-            rows.append([(remark, DIAGRAM, MUTED, BODY_FONT, False)])
-        cell = add_rich(s, tx, ry, col, row_h, rows, space_after=0)
-        cell.text_frame.vertical_anchor = MSO_ANCHOR.MIDDLE
-        blamed = add_rich(s, tx + col, ry, tw - col, row_h, [
-            [(f"{who}:", BODY, ACCENT, BODY_FONT, True)],
-            [(cls, BODY, INK, MONO_FONT, True)]], space_after=0)
-        blamed.text_frame.vertical_anchor = MSO_ANCHOR.MIDDLE
-        table += [rule, cell, blamed]
-    table = s.shapes.add_group_shape(table)
-    table.name = "Blame"
+    table = blame_table(s, bx, y, w, h, col=I(3.33))
 
     # Bottom: the sentence to remember
     my = BOTTOM - STRATEGY_H
@@ -540,23 +556,134 @@ def slide_contract_why(prs):
     appear_on_click(s, *checks, table, motto)
 
 
-def slide_contract_benefits(prs):
-    """The benefits of the contract: one card each with its explanation, one per click."""
-    s = new_slide(prs, "Vorteile des Vertrags")
-    n = len(CONTRACT_BENEFITS)
-    h = (BOTTOM - TOP - (n - 1) * GAP) // n
+# Text with the key words marked: a list of (text, is it a key word)
+INVARIANT_IDEA = [("Eine Klasseninvariante ist eine Bedingung, die die ", False),
+                  ("gültigen Zustände", True),
+                  (" der Objekte einer Klasse beschreibt:", False)]
+# Who has to care for the invariant: list items, each with its lines
+INVARIANT_DUTIES = [
+    [[("Jeder Konstruktor muss sie ", False), ("herstellen", True), (".", False)]],
+    [[("Jede öffentliche Methode", False)],
+     [("–  darf sie am Anfang ", False), ("voraussetzen", True), (",", False)],
+     [("–  muss sie am Ende ", False), ("wiederherstellen", True), (".", False)]],
+]
+
+
+def slide_invariant(prs):
+    """The invariant: on top its definition with the duties of constructors and methods,
+    below it the invariant of Account, at the bottom who is to blame. The duties, the
+    example and the conclusion appear one per click."""
+    s = new_slide(prs, "Invariante: Was immer gelten muss")
+    I = Inches
+    tx, tw = M + PAD, CW - 2 * PAD
+    line_h, gap = I(0.41), I(0.12)
+
+    def marked(parts):
+        return [(text, BODY, ACCENT if key else INK, BODY_FONT, key) for text, key in parts]
+
+    # Bottom up: the conclusion, the example, the definition in the space above them
+    my = BOTTOM - ACCOUNT_MSG_H
+    eh = I(1.3)
+    ey = my - GAP - eh
+    add_panel(s, M, TOP, CW, ey - GAP - TOP, CARD)
+    y = TOP + PAD
+    add_rich(s, tx, y, tw, 2 * line_h, [marked(INVARIANT_IDEA)])
+    y += 2 * line_h + gap
+    duties = []
+    for item in INVARIANT_DUTIES:
+        h = len(item) * line_h
+        box = add_rich(s, tx, y, tw, h, [marked(parts) for parts in item], space_after=0)
+        first, *others = box.text_frame.paragraphs
+        bullet_item(first)
+        for p in others:
+            p._p.get_or_add_pPr().set("marL", str(int(2 * LIST_INDENT)))
+        duties.append(box)
+        y += h + gap
+
+    panel = add_panel(s, M, ey, CW, eh, CARD)
+    text = add_rich(s, tx, ey, tw, eh, [
+        [("Jedes Account-Objekt muss diese Invariante erfüllen:", BODY, INK, BODY_FONT, False)],
+        [("Balance ≥ 0", BODY, ACCENT, BODY_FONT, True)]])
+    text.text_frame.vertical_anchor = MSO_ANCHOR.MIDDLE
+    bullet_item(text.text_frame.paragraphs[1])
+    example = s.shapes.add_group_shape([panel, text])
+    example.name = "Example"
+
+    conclusion = s.shapes.add_group_shape([
+        add_panel(s, M, my, CW, ACCOUNT_MSG_H, RED_BG),
+        add_text(s, tx, my, tw, ACCOUNT_MSG_H,
+                 "Invariante verletzt → Schuld hat die Komponente: Account.",
+                 size=BODY, color=HL_TEXT, bold=True, anchor=MSO_ANCHOR.MIDDLE)])
+    conclusion.name = "Conclusion"
+
+    appear_on_click(s, *duties, example, conclusion)
+
+
+def text_cards(s, entries, name, x=M, w=CW):
+    """Cards below each other, each with a heading and its text below it: entries are
+    (heading, text or list of lines). Every card has the same space around its text.
+    Returns the cards as groups called "<name> <n>"."""
+    lines = [[text] if isinstance(text, str) else text for _, text in entries]
+    line_h = Inches(0.42)
+    text_h = [(1 + len(body)) * line_h for body in lines]
+    space = (BOTTOM - TOP - (len(entries) - 1) * GAP - sum(text_h)) // len(entries)
     cards = []
-    for i, (benefit, explanation) in enumerate(CONTRACT_BENEFITS):
-        y = TOP + i * (h + GAP)
-        panel = add_panel(s, M, y, CW, h, CARD)
-        text = add_rich(s, M + PAD, y, CW - 2 * PAD, h,
-                        [[(benefit, BODY, ACCENT, BODY_FONT, True)],
-                         [(explanation, BODY, INK, BODY_FONT, False)]])
+    y = TOP
+    for i, ((heading, _), body) in enumerate(zip(entries, lines)):
+        h = text_h[i] + space
+        panel = add_panel(s, x, y, w, h, CARD)
+        # slightly into the right padding: the longest line just fits
+        text = add_rich(s, x + PAD, y, w - 2 * PAD + Inches(0.15), h,
+                        [[(heading, BODY, ACCENT, BODY_FONT, True)]]
+                        + [[(row, BODY, INK, BODY_FONT, False)] for row in body],
+                        space_after=4 if len(body) == 1 else 0)
         text.text_frame.vertical_anchor = MSO_ANCHOR.MIDDLE
         card = s.shapes.add_group_shape([panel, text])
-        card.name = f"Benefit {i + 1}"
+        card.name = f"{name} {i + 1}"
         cards.append(card)
-    appear_on_click(s, *cards)
+        y += h + GAP
+    return cards
+
+
+def slide_contract_benefits(prs):
+    """The benefits of the contract: on the left one card each with its explanation, one per
+    click, on the right the table of the slide "Wozu brauchen wir den Vertrag?"
+    with the invariant added."""
+    s = new_slide(prs, "Vorteile des Vertrags")
+    tw = Inches(5.6)        # narrow, with the remark on two lines: the cards need the space
+    blame_table(s, M + CW - tw, TOP, tw, BOTTOM - TOP, col=Inches(2.6),
+                entries=BLAME_INVARIANT)
+    appear_on_click(s, *text_cards(s, CONTRACT_BENEFITS, "Benefit", w=CW - GAP - tw))
+
+
+WITHDRAW_LIMIT = [  # (heading, value or condition)
+    ("Tageslimit für Abhebungen:", "WithdrawLimit = 1000"),
+    ("Vorbedingung Withdraw:", ["0 < withdrawal ≤", "WithdrawLimit – TotalWithdrawn"]),
+    ("Nachbedingung Withdraw:", ["result.TotalWithdrawn ==", "TotalWithdrawn + withdrawal"]),
+    ("Invariante Account:", "0 ≤ TotalWithdrawn ≤ WithdrawLimit"),
+]
+
+
+# Two withdrawals on one day: the balance would allow the second one, the limit does not
+LIMIT_CALLS = [
+    ("new Account(2000)", False, None),
+    ("Withdraw(600)", False, ("≤ 1000", True)),
+    ("TotalWithdrawn.get()", False, None),
+    ("600", True, None),
+    ("Withdraw(500)", False, ("≤ 400", False)),
+]
+
+
+def slide_withdraw_limit(prs):
+    """The daily withdrawal limit as a contract: on the left a sequence diagram with two
+    withdrawals, on the right the limit and below it the precondition, the postcondition and
+    the invariant. The conditions appear one per click, then the checks in the diagram."""
+    s = new_slide(prs, "Vertrag mit Tageslimit")
+    dw = Inches(5.75)       # as on the slide before
+    checks = sequence_diagram(s, M, TOP, dw, BOTTOM - TOP, LIMIT_CALLS,
+                              roles=("Client", "Komponente"))
+    _, *conditions = text_cards(s, WITHDRAW_LIMIT, "Limit", x=M + dw + GAP, w=CW - dw - GAP)
+    appear_on_click(s, *conditions, *checks)
 
 
 COMMAND = "bill.exe Input.txt Output.txt"
@@ -1701,7 +1828,7 @@ def slide_summary(prs):
     appear_on_click(s, *takeaways)
 
 
-SLIDES = [slide_title, slide_goal, slide_program_prompt, slide_account_class, slide_account, slide_contract_idea, slide_contract_why, slide_contract_benefits, slide_blank, slide_blank, slide_task, slide_integration, slide_result,
+SLIDES = [slide_title, slide_goal, slide_program_prompt, slide_account_class, slide_account, slide_contract_idea, slide_contract_why, slide_invariant, slide_contract_benefits, slide_blank, slide_blank, slide_task, slide_integration, slide_result,
           slide_backlog, slide_classes, slide_reasons, slide_cohesion, slide_coupling, slide_coupling_eur, slide_why, slide_modularization,
           slide_classes_und, slide_refactor_task,
           slide_new_classes, slide_change_separator, slide_change_eur,

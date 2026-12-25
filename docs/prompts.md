@@ -960,3 +960,75 @@ withdrawal
 ## 2026-12-25 15:09
 
 commit
+
+## 2026-12-25 15:13:17
+
+вставь слайд
+ограничение на дневное снятиле WithdrawLimit = 1000
+Vorbedingung Withdraw	amount ≤ WithdrawLimit – TotalWithdrawn
+Nachbedingung Withdraw	result.TotalWithdrawn == TotalWithdrawn + amount
+Invariante Account	0 ≤ TotalWithdrawn ≤ WithdrawLimit
+
+## 2026-12-25 15:14:10
+
+да
+
+## 2026-12-25 15:15:43
+
+поменяй местами 9 и 8
+
+## 2026-12-25 15:17:08
+
+вставь диаграму сюда слева
+
+## 2026-12-25 15:44:43
+
+удали слайд
+
+## 2026-12-25 15:49:30
+
+Слайд 6:
+
+Правый блок: «Nachbedingungen», внутри
+new Account: Balance == initialBalance
+Withdraw: Balance == old Balance – withdrawal
+Нижняя фраза: «…dann verspricht die Komponente, dass nach dem Aufruf die Nachbedingung gilt.»
+
+## 2026-12-25 15:50:58
+
+Слайд 7: убрать «≥ 0 ✗» у –500.
+
+## 2026-12-25 15:52:04
+
+Новый слайд 8, «Invariante: Was immer gelten muss»:
+
+Верхний блок, определение:
+
+Eine Invariante ist eine Bedingung, die für jedes Objekt nach dem Konstruktor sowie vor und nach jedem öffentlichen Methodenaufruf gilt.
+
+Account: Balance ≥ 0
+
+Средний блок, пример: «Neue Methode: Kontogebühr abbuchen», ChargeFee(5) при Balance = 3
+Bedingung	Ergebnis
+Vorbedingung: fee > 0	✓
+Nachbedingung: Balance == old Balance – fee	✓ (3 – 5 = –2)
+Invariante: Balance ≥ 0	✗
+Нижний тёмный блок:
+
+Invariante verletzt → Schuld hat die Komponente: Account.
+
+## 2026-12-25 15:58:27
+
+[Скриншот: слайд с определением "class invariant" и примером Stack] переделай слайд примерно как здесь. всю инфу про контогебюр убери. вывод оставь
+
+## 2026-12-25 16:00:42
+
+скопируй блок шульд нах в этот слайд
+
+## 2026-12-25 16:01:19
+
+добавь еще строчку с инвариантом в этот блок
+
+## 2026-12-25 16:09:56
+
+commit
