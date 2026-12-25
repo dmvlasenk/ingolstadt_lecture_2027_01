@@ -656,6 +656,79 @@ def slide_contract_benefits(prs):
     appear_on_click(s, *text_cards(s, CONTRACT_BENEFITS, "Benefit", w=CW - GAP - tw))
 
 
+# The prompt for the tests of Account (two prompts merged and shortened), one entry per line
+CONTRACT_TEST_PROMPT = [
+    "Schreibe Tests für Account. Leite sie nur aus dem Vertrag ab, nicht aus dem Code.",
+    "Ergänze Tests, in denen die Vorbedingungen verletzt werden.",
+]
+# Examples of the tests: (call, expected result, whether it passes), first those that meet the
+# preconditions, then those that violate them; from Account/tests/Account.Tests/AccountTests.cs,
+# run with Account as it is (no checks)
+CONTRACT_TESTS = [
+    [("new Account(100)", "Balance = 100", True),
+     ("Withdraw(30.50) bei Balance = 100", "Balance = 69.50", True)],
+    [("new Account(–100)", "ArgumentException", False),
+     ("Withdraw(–50) bei Balance = 100", "ArgumentException, Balance = 100", False),
+     ("Withdraw(2500) bei Balance = 2000", "ArgumentException, Balance = 2000", False)],
+]
+
+
+def slide_contract_tests(prs):
+    """From the contract to the tests: on top the prompt, below it examples of the tests with
+    their expected and actual result, at the bottom the conclusion. The tests that meet the
+    preconditions, those that violate them and the conclusion appear one per click."""
+    s = new_slide(prs, "Vom Vertrag zu den Tests")
+    I = Inches
+    tx, tw = M + PAD, CW - 2 * PAD
+    ph = I(1.45)            # low: the tests need the space
+    add_panel(s, M, TOP, CW, ph, CARD)
+    add_text(s, tx, TOP + I(0.14), tw, I(0.35), "PROMPT", size=DIAGRAM, color=MUTED, bold=True)
+    add_rich(s, tx, TOP + I(0.5), tw, ph - I(0.6),
+             [[(text, BODY, INK, BODY_FONT, False)] for text in CONTRACT_TEST_PROMPT],
+             space_after=0)
+
+    my = BOTTOM - ACCOUNT_MSG_H
+    y = TOP + ph + GAP
+    h = my - GAP - y
+    head_y = y + I(0.47)    # column titles, below the label
+    top = head_y + I(0.36)
+    row_h = (y + h - I(0.1) - top) // sum(len(tests) for tests in CONTRACT_TESTS)
+    expected_x, mark_w = tx + I(5.2), I(1.15)
+    mark_x = tx + tw - mark_w
+    groups, row = [], 0
+    for tests in CONTRACT_TESTS:
+        shapes = [] if groups else [    # the card and its titles come with the first tests
+            add_panel(s, M, y, CW, h, CARD),
+            add_text(s, tx, y + I(0.14), tw, I(0.35), "TESTS", size=DIAGRAM, color=MUTED,
+                     bold=True),
+            *(add_text(s, x, head_y, w, I(0.35), title, size=DIAGRAM, color=ACCENT, bold=True)
+              for x, w, title in ((tx, expected_x - tx, "Aufruf"),
+                                  (expected_x, mark_x - expected_x, "Erwartet"),
+                                  (mark_x, mark_w, "Ergebnis")))]
+        for call, expected, passed in tests:
+            ry = top + row * row_h
+            shapes += [
+                add_text(s, tx, ry, expected_x - tx, row_h, call, size=BODY, color=INK,
+                         anchor=MSO_ANCHOR.MIDDLE),
+                add_text(s, expected_x, ry, mark_x - expected_x, row_h, expected, size=BODY,
+                         color=ACCENT, bold=True, anchor=MSO_ANCHOR.MIDDLE),
+                add_text(s, mark_x, ry, mark_w, row_h, "✓" if passed else "✗", size=BODY,
+                         color=OK_GREEN if passed else CROSS_RED, font="Segoe UI Symbol",
+                         bold=True, anchor=MSO_ANCHOR.MIDDLE)]
+            row += 1
+        group = s.shapes.add_group_shape(shapes)
+        group.name = f"Tests {len(groups) + 1}"
+        groups.append(group)
+
+    conclusion = s.shapes.add_group_shape([
+        add_panel(s, M, my, CW, ACCOUNT_MSG_H, RED_BG),
+        add_text(s, tx, my, tw, ACCOUNT_MSG_H,
+                 "Tests schlagen fehl: Account prüft seine Vorbedingungen noch nicht.",
+                 size=BODY, color=HL_TEXT, bold=True, anchor=MSO_ANCHOR.MIDDLE)])
+    conclusion.name = "Conclusion"
+    appear_on_click(s, *groups, conclusion)
+
+
 WITHDRAW_LIMIT = [  # (heading, value or condition)
     ("Tageslimit für Abhebungen:", "WithdrawLimit = 1000"),
     ("Vorbedingung Withdraw:", ["0 < withdrawal ≤", "WithdrawLimit – TotalWithdrawn"]),
@@ -1828,7 +1901,7 @@ def slide_summary(prs):
     appear_on_click(s, *takeaways)
 
 
-SLIDES = [slide_title, slide_goal, slide_program_prompt, slide_account_class, slide_account, slide_contract_idea, slide_contract_why, slide_invariant, slide_contract_benefits, slide_blank, slide_blank, slide_task, slide_integration, slide_result,
+SLIDES = [slide_title, slide_goal, slide_program_prompt, slide_account_class, slide_account, slide_contract_idea, slide_contract_why, slide_invariant, slide_contract_benefits, slide_contract_tests, slide_blank, slide_blank, slide_task, slide_integration, slide_result,
           slide_backlog, slide_classes, slide_reasons, slide_cohesion, slide_coupling, slide_coupling_eur, slide_why, slide_modularization,
           slide_classes_und, slide_refactor_task,
           slide_new_classes, slide_change_separator, slide_change_eur,

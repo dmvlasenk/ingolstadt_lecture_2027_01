@@ -57,7 +57,7 @@ public sealed class AccountTests
         Assert.Equal(expectedBalance, account.Balance);
     }
 
-    [Fact(DisplayName = "Withdraw: die Nachbedingung gilt nach jeder von mehreren Abhebungen")]
+    [Fact(DisplayName = "Withdraw: jede Abhebung verringert den Saldo um den abgehobenen Betrag")]
     public void Withdraw_SeveralTimes_SubtractsEveryWithdrawal()
     {
         var account = new Account(100m);
