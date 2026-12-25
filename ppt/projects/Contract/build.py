@@ -146,31 +146,29 @@ PRODUCT_TESTS = [
     "TotalPrice wird aktualisiert, wenn sich UnitPrice oder Quantity ändert",
 ]
 
-# Product/src/Product/Program.cs, shortened: one statement per value, "..." for reading it,
-# without the output
-PRODUCT_PROGRAM = [
-    'var product = new Product();',
-    'product.Name = ...;',
-    'product.UnitPrice = ...;',
-    'product.Quantity = ...;',
-    'var totalPrice = product.TotalPrice;',
+# Account/src/Account/Program.cs, shortened: "..." for reading the values, without the output
+ACCOUNT_PROGRAM = [
+    'var account = new Account(...);',
+    'while (...)',
+    '{',
+    '    account = account.Withdraw(...);',
+    '    var balance = account.Balance;',
+    '}',
 ]
 
-# What this program does with Product in the example run (PROGRAM_RUN):
-# messages of sequence_diagram
-PRODUCT_CALLS = [
-    ('Name.set("Milk")', False, None),
-    ("UnitPrice.set(2)", False, None),
-    ("Quantity.set(3)", False, None),
-    ("TotalPrice.get()", False, None),
-    ("6", True, None),
+# What this program does with Account up to the first withdrawal of the example run
+# (ACCOUNT_RUN): messages of sequence_diagram
+ACCOUNT_CALLS = [
+    ("new Account(100)", False, None),
+    ("Withdraw(30)", False, None),
+    ("Balance.get()", False, None),
+    ("70", True, None),
 ]
 
 # Inputs and outputs: name, then one (constraint, condition) per line
-PRODUCT_INPUTS = [("Name", [("gesetzt, nicht leer", "")]),
-                  ("UnitPrice", [("gesetzt, > 0", "")]),
-                  ("Quantity", [("gesetzt, > 0", "")])]
-PRODUCT_OUTPUTS = [("TotalPrice", [("> 0", "")])]
+ACCOUNT_INPUTS = [("initialBalance", [("≥ 0", "")]),
+                  ("amount", [("> 0, ≤ Balance", "")])]
+ACCOUNT_OUTPUTS = [("Balance", [("≥ 0", "")])]
 
 
 PRODUCT_CODE_W = Inches(4.65)  # fits the longest code line
@@ -187,34 +185,39 @@ def product_tests_card(s, y, names):
     add_rich(s, M + PAD + label_w, y + pad, CW - 2 * PAD - label_w, h - 2 * pad, rows, space_after=2)
 
 
-# The prompt for the console program Product/src/Product/Program.cs: (label, text) per line
+# The prompt for the console program Account/src/Account/Program.cs: (label, text) per line
 PROGRAM_PROMPT = [
-    ("", "Schreibe ein C#-Konsolenprogramm, das den Gesamtpreis "
-         "eines Produkts berechnet."),
-    ("Eingabe: ", "Name, Stückpreis und Menge"),
-    ("Berechnung: ", "Gesamtpreis = Stückpreis × Menge"),
-    ("Ausgabe: ", "der Gesamtpreis zusammen mit dem Namen des Produkts"),
-    ("Struktur: ", "Die gesamte Produktlogik soll in einer eigenen Klasse Product "
-                  "stehen (Product.cs)."),
+    ("", "Schreibe ein C#-Konsolenprogramm, das das Abheben von Geld an einem "
+         "Geldautomaten simuliert."),
+    ("Eingabe: ", "Anfangssaldo, danach beliebig viele Abhebungsbeträge"),
+    ("Berechnung: ", "Saldo = Saldo – Betrag"),
+    ("Ausgabe: ", "der aktuelle Saldo nach jeder Abhebung"),
+    ("Struktur: ", "Die gesamte Kontologik soll in einer eigenen Klasse Account "
+                  "stehen (Account.cs)."),
 ]
 
-# Real run of the program
-PROGRAM_RUN = ["Name: Milk", "Unit price: 2", "Quantity: 3", "Total Price Milk: 6"]
+# Example run of the Account program (its withdrawal prompt shortened to fit the panel)
+ACCOUNT_RUN = ["Initial balance: 100", "Withdrawal: 30", "Balance: 70",
+               "Withdrawal: 20", "Balance: 50"]
 
 
-def program_run_panel(s, x, y, w, h, space):
-    """Code panel with the example run of the program; space: points between its lines."""
+
+def program_run_panel(s, x, y, w, h, space, run_lines):
+    """Code panel with the example run of the program, the balances highlighted; space:
+    points between its lines."""
     add_panel(s, x, y, w, h, CODE_BG)
     ty = panel_header(s, x, y, w, "BEISPIEL", CODE_DIM, label_size=DIAGRAM, name_size=DIAGRAM)
-    rows = [[(line, DIAGRAM, CODE_FG, MONO_FONT, False)] for line in PROGRAM_RUN[:-1]]
-    rows.append([(PROGRAM_RUN[-1], DIAGRAM, CODE_ACCENT, MONO_FONT, True)])
+    rows = []
+    for text in run_lines:
+        result = text.startswith("Balance")
+        rows.append([(text, DIAGRAM, CODE_ACCENT if result else CODE_FG, MONO_FONT, result)])
     add_rich(s, x + PAD, ty, w - 2 * PAD, y + h - PAD - ty, rows, space_after=space)
 
 
 def slide_program_prompt(prs):
     """The prompt for the whole program on the left, an example run on the right; the
-    next slide shows its class Product."""
-    s = new_slide(prs, "Beispiel: Gesamtpreis eines Produkts")
+    next slide shows its class Account."""
+    s = new_slide(prs, "Beispiel: Geld abheben am Geldautomaten")
     h = BOTTOM - TOP
     pw = CW - GAP - PRODUCT_CODE_W
 
@@ -225,21 +228,22 @@ def slide_program_prompt(prs):
             + [(text, BODY, INK, BODY_FONT, False)] for label, text in PROGRAM_PROMPT]
     add_rich(s, M + PAD, y, pw - 2 * PAD, BOTTOM - PAD - y, rows, space_after=14)
 
-    program_run_panel(s, M + pw + GAP, TOP, PRODUCT_CODE_W, h, space=16)   # right
+    program_run_panel(s, M + pw + GAP, TOP, PRODUCT_CODE_W, h, space=16,   # right
+                      run_lines=ACCOUNT_RUN)
 
 
 CROSS_RED = RGBColor(0xB3, 0x26, 0x1E)  # "violated" on white: 6.5:1
 
 
 def sequence_diagram(s, x, y, w, h, calls, roles=None):
-    """UML sequence diagram of Program calling Product. calls: (label, is it the returned
+    """UML sequence diagram of Program calling Account. calls: (label, is it the returned
     value, (condition, whether it holds) or None); roles: a word below each class name.
     Returns the text boxes of the conditions."""
     I = Inches
     head_w, head_h, bar_w = I(1.9), I(0.75) if roles else I(0.5), I(0.16)
     step = (h - head_h - I(0.1)) // len(calls)
     caller_x, component_x = x + head_w // 2, x + w - head_w // 2
-    for i, (cx, name) in enumerate(((caller_x, "Program"), (component_x, "Product"))):
+    for i, (cx, name) in enumerate(((caller_x, "Program"), (component_x, "Account"))):
         lifeline = line(s, cx, y + head_h, cx, y + h)
         lifeline.line.color.rgb = MUTED
         lifeline.line.width = Pt(1.25)
@@ -280,12 +284,12 @@ def sequence_diagram(s, x, y, w, h, calls, roles=None):
     return checks
 
 
-def slide_product_class(prs):
+def slide_account_class(prs):
     """What Claude generated from the prompt of the slide before: on the left the program
-    and below it its example run, on the right a sequence diagram of its calls to the class
-    Product."""
+    and below it the first withdrawal of its example run, on the right a sequence diagram of
+    its calls to the class Account."""
     s = new_slide(prs, "Ablauf des Programms")
-    h = (BOTTOM - TOP - GAP) // 2
+    h = Inches(3.1)         # fits the program
     dw = Inches(5.7)        # leaves room for the longest code line
     pw = CW - GAP - dw
 
@@ -294,10 +298,11 @@ def slide_product_class(prs):
              color=CODE_ACCENT, font=MONO_FONT, bold=True)   # file name only
     y = TOP + PAD + HEADER
     add_rich(s, M + PAD, y, pw - 2 * PAD, TOP + h - y,
-             [[(code, DIAGRAM, CODE_FG, MONO_FONT, False)] for code in PRODUCT_PROGRAM],
+             [[(code, DIAGRAM, CODE_FG, MONO_FONT, False)] for code in ACCOUNT_PROGRAM],
              space_after=0)
-    program_run_panel(s, M, TOP + h + GAP, pw, h, space=6)
-    sequence_diagram(s, M + pw + GAP, TOP, dw, BOTTOM - TOP, PRODUCT_CALLS)
+    program_run_panel(s, M, TOP + h + GAP, pw, BOTTOM - TOP - h - GAP, space=6,
+                      run_lines=ACCOUNT_RUN[:3])
+    sequence_diagram(s, M + pw + GAP, TOP, dw, BOTTOM - TOP, ACCOUNT_CALLS)
 
 
 def slide_product_tests(prs):
@@ -324,9 +329,9 @@ def slide_product_tests(prs):
     product_tests_card(s, TOP + ph + Inches(0.2), PRODUCT_TESTS)
 
 
-PRODUCT_MSG_H = Inches(0.7)    # height of the question and of the answer card
+ACCOUNT_MSG_H = Inches(0.7)    # height of the question and of the answer card
 # height of the diagram and the constraint cards above them
-PRODUCT_H = BOTTOM - TOP - 2 * (PRODUCT_MSG_H + GAP)
+ACCOUNT_H = BOTTOM - TOP - 2 * (ACCOUNT_MSG_H + GAP)
 
 
 LIST_INDENT = Inches(0.25)
@@ -375,33 +380,32 @@ def constraint_list_card(s, x, w, h, label, entries, name_w=None, top=TOP):
     return constraints
 
 
-def product_constraint_cards(s, ix, inputs_label, outputs_label, h=PRODUCT_H, inputs_w=None,
+def account_constraint_cards(s, ix, inputs_label, outputs_label, h=ACCOUNT_H, inputs_w=None,
                              top=TOP):
     """Two cards from ix to the right margin: the constraints of the inputs and of the
-    outputs of Product; equally wide unless inputs_w is given. Returns the text boxes of
+    outputs of Account; equally wide unless inputs_w is given. Returns the text boxes of
     the constraints."""
     total = M + CW - ix - GAP
     iw = inputs_w or total // 2
-    name_w = Inches(1.65)
-    return (constraint_list_card(s, ix, iw, h, inputs_label, PRODUCT_INPUTS, name_w=name_w,
+    return (constraint_list_card(s, ix, iw, h, inputs_label, ACCOUNT_INPUTS, name_w=Inches(2.22),
                                  top=top)
             + constraint_list_card(s, ix + iw + GAP, total - iw, h, outputs_label,
-                                   PRODUCT_OUTPUTS, name_w=name_w, top=top))
+                                   ACCOUNT_OUTPUTS, name_w=Inches(1.45), top=top))
 
 
-def slide_product(prs):
+def slide_account(prs):
     """The constraints: on the left the sequence diagram of the slide before, next to it
     one card with the inputs and one with the outputs; below the question where the
     checks belong. Each click shows the constraints of the next entry, the last one the
     answer."""
     s = new_slide(prs, "Einschränkungen für Ein- und Ausgaben")
-    ph = PRODUCT_H
-    sequence_diagram(s, M, TOP, PRODUCT_CODE_W, ph, PRODUCT_CALLS)
-    constraints = product_constraint_cards(s, M + PRODUCT_CODE_W + GAP, "Eingaben", "Ausgaben",
+    ph = ACCOUNT_H
+    sequence_diagram(s, M, TOP, PRODUCT_CODE_W, ph, ACCOUNT_CALLS)
+    constraints = account_constraint_cards(s, M + PRODUCT_CODE_W + GAP, "Eingaben", "Ausgaben",
                                            inputs_w=Inches(4.6))  # fits the longest constraint
 
     # Bottom: where the checks belong; the answer appears with the last click
-    msg_h = PRODUCT_MSG_H
+    msg_h = ACCOUNT_MSG_H
     qy = TOP + ph + GAP
     ay = BOTTOM - msg_h
     add_panel(s, M, qy, CW, msg_h, CARD)
@@ -411,7 +415,7 @@ def slide_product(prs):
     answer = s.shapes.add_group_shape([
         add_panel(s, M, ay, CW, msg_h, CARD),
         add_text(s, M + PAD, ay, CW - 2 * PAD, msg_h,
-                 "Am besten in der Product-Klasse selbst: Wir brauchen einen Vertrag (Contract).",
+                 "Am besten in der Account-Klasse selbst: Wir brauchen einen Vertrag (Contract).",
                  size=BODY, color=ACCENT, bold=True, anchor=MSO_ANCHOR.MIDDLE)])
     answer.name = "Answer"
 
@@ -442,25 +446,25 @@ def slide_contract_idea(prs):
     idea.text_frame.vertical_anchor = MSO_ANCHOR.MIDDLE
 
     top = TOP + qh + GAP
-    product_constraint_cards(s, M, "Vorbedingungen für die Product-Eingaben",
-                             "Nachbedingungen für die Product-Ausgaben",
+    account_constraint_cards(s, M, "Vorbedingungen für die Account-Eingaben",
+                             "Nachbedingungen für die Account-Ausgaben",
                              h=BOTTOM - STRATEGY_H - GAP - top, top=top)
     strategy_message(s, CONTRACT_IDEA)
 
 
-# The example: what Program does with Product and what comes back: (label, is it the
+# The example: what Program does with Account and what comes back: (label, is it the
 # returned value, (pre- or postcondition, whether it holds) or None)
 CONTRACT_CALLS = [
-    ("UnitPrice.set(2)", False, ("> 0", True)),
-    ("Quantity.set(–3)", False, ("> 0", False)),
-    ("TotalPrice.get()", False, None),
-    ("–6", True, ("> 0", False)),
+    ("new Account(100)", False, ("≥ 0", True)),
+    ("Withdraw(150)", False, ("≤ 100", False)),
+    ("Balance.get()", False, None),
+    ("–50", True, ("≥ 0", False)),
 ]
 
 # Who is to blame when a condition is violated: (condition, remark, who, class)
 BLAME = [
     ("Vorbedingung", None, "der Client", "Program"),
-    ("Nachbedingung", "(bei erfüllter Vorbedingung)", "die Komponente", "Product"),
+    ("Nachbedingung", "(bei erfüllter Vorbedingung)", "die Komponente", "Account"),
 ]
 CONTRACT_BENEFITS = [  # (benefit, explanation)
     ("Klare Verantwortung:", "jede Bedingung gehört genau einer Seite"),
@@ -474,7 +478,7 @@ CONTRACT_MOTTO = ("Ohne Vertrag gibt es ein falsches Ergebnis.",
 
 def slide_contract_why(prs):
     """Why a contract: on top the example with a wrong result and the question who is to
-    blame, below it on the left a sequence diagram of Program and Product with the values
+    blame, below it on the left a sequence diagram of Program and Account with the values
     of the example, on the right the answer as a small table; at the bottom the sentence to
     remember. The checked conditions, table and sentence appear one
     per click."""
@@ -485,8 +489,8 @@ def slide_contract_why(prs):
     qy, qh = TOP, STRATEGY_H
     add_panel(s, M, qy, CW, qh, CARD)
     question = add_rich(s, M + PAD, qy, CW - 2 * PAD, qh, [
-        [("Beispiel: UnitPrice = 2, Quantity = –3  →  ", BODY, INK, BODY_FONT, False),
-         ("TotalPrice = –6", BODY, ACCENT, BODY_FONT, True)],
+        [("Beispiel: initialBalance = 100, amount = 150  →  ", BODY, INK, BODY_FONT, False),
+         ("Balance = –50", BODY, ACCENT, BODY_FONT, True)],
         [("Wer hat den Fehler gemacht?", BODY, INK, BODY_FONT, True)]], space_after=0)
     question.text_frame.vertical_anchor = MSO_ANCHOR.MIDDLE
 
@@ -1700,7 +1704,7 @@ def slide_summary(prs):
     appear_on_click(s, *takeaways)
 
 
-SLIDES = [slide_title, slide_goal, slide_program_prompt, slide_product_class, slide_product, slide_contract_idea, slide_contract_why, slide_contract_benefits, slide_blank, slide_blank, slide_task, slide_integration, slide_result,
+SLIDES = [slide_title, slide_goal, slide_program_prompt, slide_account_class, slide_account, slide_contract_idea, slide_contract_why, slide_contract_benefits, slide_blank, slide_blank, slide_task, slide_integration, slide_result,
           slide_backlog, slide_classes, slide_reasons, slide_cohesion, slide_coupling, slide_coupling_eur, slide_why, slide_modularization,
           slide_classes_und, slide_refactor_task,
           slide_new_classes, slide_change_separator, slide_change_eur,
