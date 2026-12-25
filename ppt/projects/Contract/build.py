@@ -752,6 +752,55 @@ def slide_contract_implementation(prs):
                      "Alle Tests bestanden: Account prüft jetzt seine Vorbedingungen.")
 
 
+# Which missing check the tests find: (condition, is its check in the generated code,
+# result of the tests without the check, how to find out)
+REVIEW_HEAD = ("Bedingung", "Prüfung im Code", "Wenn sie fehlt", "Kontrolle")
+REVIEW_ROWS = [
+    ("Vorbedingung", "sehr wahrscheinlich", "Tests schlagen fehl", "Tests"),
+    ("Nachbedingung", "nicht sicher", "Tests bestehen trotzdem", "Code-Review"),
+    ("Invariante", "nicht sicher", "Tests bestehen trotzdem", "Code-Review"),
+]
+
+
+def slide_contract_review(prs):
+    """What the tests do not find: a table with one row per kind of condition, at the bottom
+    the conclusion. The rows and the conclusion appear one per click."""
+    s = new_slide(prs, "Was die Tests nicht finden")
+    I = Inches
+    tx, tw = M + PAD, CW - 2 * PAD
+    my = BOTTOM - ACCOUNT_MSG_H
+    h = my - GAP - TOP
+    col_x = [tx, tx + I(2.6), tx + I(5.75), tx + I(9.6)]
+    col_w = [b - a for a, b in zip(col_x, col_x[1:] + [tx + tw])]
+    head_h = I(0.35)
+    add_panel(s, M, TOP, CW, h, CARD)
+    for x, w, label in zip(col_x, col_w, REVIEW_HEAD):
+        add_text(s, x, TOP + PAD, w, head_h, label, size=DIAGRAM, color=ACCENT, bold=True)
+    top = TOP + PAD + head_h + I(0.1)
+    row_h = (TOP + h - I(0.05) - top) // len(REVIEW_ROWS)
+    rows = []
+    for i, cells in enumerate(REVIEW_ROWS):
+        y = top + i * row_h
+        rule = line(s, tx, y, tx + tw, y)
+        rule.line.color.rgb = CARD_LINE
+        rule.line.width = CARD_BORDER
+        rule._element.remove(rule._element.find(qn("p:style")))  # no theme shadow
+        row = s.shapes.add_group_shape([rule] + [
+            add_text(s, x, y, w, row_h, text, size=BODY, color=ACCENT if last else INK,
+                     bold=last, anchor=MSO_ANCHOR.MIDDLE)
+            for x, w, text, last in zip(col_x, col_w, cells, (False, False, False, True))])
+        row.name = f"Condition {i + 1}"
+        rows.append(row)
+
+    conclusion = s.shapes.add_group_shape([
+        add_panel(s, M, my, CW, ACCOUNT_MSG_H, RED_BG),
+        add_text(s, tx, my, tw, ACCOUNT_MSG_H,
+                 "Nachbedingungen und Invarianten brauchen ein Code-Review.",
+                 size=BODY, color=HL_TEXT, bold=True, anchor=MSO_ANCHOR.MIDDLE)])
+    conclusion.name = "Conclusion"
+    appear_on_click(s, *rows, conclusion)
+
+
 WITHDRAW_LIMIT = [  # (heading, value or condition)
     ("Tageslimit für Abhebungen:", "WithdrawLimit = 1000"),
     ("Vorbedingung Withdraw:", ["0 < withdrawal ≤", "WithdrawLimit – TotalWithdrawn"]),
@@ -1924,7 +1973,7 @@ def slide_summary(prs):
     appear_on_click(s, *takeaways)
 
 
-SLIDES = [slide_title, slide_goal, slide_program_prompt, slide_account_class, slide_account, slide_contract_idea, slide_contract_why, slide_invariant, slide_contract_benefits, slide_contract_tests, slide_contract_implementation, slide_blank, slide_blank, slide_task, slide_integration, slide_result,
+SLIDES = [slide_title, slide_goal, slide_program_prompt, slide_account_class, slide_account, slide_contract_idea, slide_contract_why, slide_invariant, slide_contract_benefits, slide_contract_tests, slide_contract_implementation, slide_contract_review, slide_blank, slide_blank, slide_task, slide_integration, slide_result,
           slide_backlog, slide_classes, slide_reasons, slide_cohesion, slide_coupling, slide_coupling_eur, slide_why, slide_modularization,
           slide_classes_und, slide_refactor_task,
           slide_new_classes, slide_change_separator, slide_change_eur,
