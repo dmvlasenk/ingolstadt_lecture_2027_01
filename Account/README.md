@@ -36,7 +36,7 @@ dotnet test Account.slnx
 | `Balance` | The current balance; can only be changed by `Withdraw` |
 | `Withdraw(withdrawal)` | Sets the new balance: `Balance` = `Balance` − `withdrawal` |
 
-`Account` does not check its values: a negative withdrawal or one larger than the balance is accepted.
+`Account` checks its preconditions: `initialBalance >= 0` and `0 < withdrawal <= Balance`. A call that violates them throws an `ArgumentOutOfRangeException` and leaves the balance unchanged. The console program does not catch this exception, so it ends with an error. The postconditions are checked with `Debug.Assert`, so only in debug builds: a violation would be a bug in `Account` itself.
 
 ## Project structure
 

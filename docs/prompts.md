@@ -1101,3 +1101,23 @@ add new slide with summary of prompts for tests and tests
 ## 2026-12-25 20:31
 
 commit
+
+## 2026-12-25 20:32
+
+Implementiere den Vertrag in Account.cs, sodass alle Tests bestehen. Ändere die Tests nicht.
+
+## 2026-12-25 20:37
+
+nachbedingungen müssein in Account gecheckt werden
+
+## 2026-12-25 20:39
+
+instead of privete set für balance definiere eine private variable
+
+## 2026-12-25 20:41
+
+definiere eine private funktion setBalance
+
+## 2026-12-25 20:41
+
+commit
