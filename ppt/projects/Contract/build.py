@@ -1933,6 +1933,19 @@ TAKEAWAYS = [
 ]
 
 
+# The takeaways of Design by Contract; they follow the guiding questions on slide 2
+CONTRACT_TAKEAWAYS = [
+    ("Was ist Design by Contract?",
+     "Ein Vertrag regelt die Rechte und Pflichten von Client und Komponente."),
+    ("Wer ist wofür verantwortlich?",
+     ["– Der Client sorgt für die Vorbedingung.",
+      "– Die Komponente sorgt für Nachbedingung und Invariante."]),
+    ("Wozu brauchen wir Verträge?",
+     ["– Die Verantwortung ist klar, Fehler werden früh gefunden.",
+      "– Die KI leitet daraus Tests und Code ab. Das Code-Review bleibt nötig."]),
+]
+
+
 def slide_blank(prs):
     """Empty white slide."""
     s = prs.slides.add_slide(prs.slide_layouts[6])  # blank
@@ -1940,10 +1953,9 @@ def slide_blank(prs):
     s.background.fill.fore_color.rgb = WHITE
 
 
-def slide_summary(prs):
-    """Last slide, like the last slide of ThirdParties: one card with three takeaways,
-    each a heading with its explanation below; the takeaways appear one per click,
-    the card with the first one."""
+def takeaways_slide(prs, entries):
+    """One card with the takeaways, each a heading with its explanation below; the
+    takeaways appear one per click, the card with the first one."""
     s = new_slide(prs, "Kernaussagen")
     I = Inches
     ch = BOTTOM - TOP
@@ -1953,13 +1965,13 @@ def slide_summary(prs):
     # above, between and below the blocks
     head_h, line_h = I(0.45), I(0.42)  # body right below its heading
     # a body is a text or a list of lines
-    lines = [[text] if isinstance(text, str) else text for _, text in TAKEAWAYS]
+    lines = [[text] if isinstance(text, str) else text for _, text in entries]
     heights = [head_h + sum(math.ceil(len(line) / 90) for line in body) * line_h
                for body in lines]
-    gap = (ch - sum(heights)) // (len(TAKEAWAYS) + 1)
+    gap = (ch - sum(heights)) // (len(entries) + 1)
     takeaways = []
     by = TOP + gap
-    for i, ((head, _), text, bh) in enumerate(zip(TAKEAWAYS, lines, heights)):
+    for i, ((head, _), text, bh) in enumerate(zip(entries, lines, heights)):
         title = add_text(s, tx, by, tw, head_h, head, size=BODY, color=INK,
                          font=HEAD_FONT, bold=True)
         body = add_rich(s, tx, by + head_h, tw, bh - head_h,
@@ -1973,7 +1985,17 @@ def slide_summary(prs):
     appear_on_click(s, *takeaways)
 
 
-SLIDES = [slide_title, slide_goal, slide_program_prompt, slide_account_class, slide_account, slide_contract_idea, slide_contract_why, slide_invariant, slide_contract_benefits, slide_contract_tests, slide_contract_implementation, slide_contract_review, slide_blank, slide_blank, slide_task, slide_integration, slide_result,
+def slide_contract_summary(prs):
+    """The takeaways of Design by Contract."""
+    takeaways_slide(prs, CONTRACT_TAKEAWAYS)
+
+
+def slide_summary(prs):
+    """The takeaways of modularization, like the last slide of ThirdParties."""
+    takeaways_slide(prs, TAKEAWAYS)
+
+
+SLIDES = [slide_title, slide_goal, slide_program_prompt, slide_account_class, slide_account, slide_contract_idea, slide_contract_why, slide_invariant, slide_contract_benefits, slide_contract_tests, slide_contract_implementation, slide_contract_review, slide_contract_summary, slide_blank, slide_blank, slide_task, slide_integration, slide_result,
           slide_backlog, slide_classes, slide_reasons, slide_cohesion, slide_coupling, slide_coupling_eur, slide_why, slide_modularization,
           slide_classes_und, slide_refactor_task,
           slide_new_classes, slide_change_separator, slide_change_eur,
