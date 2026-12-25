@@ -673,18 +673,28 @@ CONTRACT_TESTS = [
 ]
 
 
-def slide_contract_tests(prs):
-    """From the contract to the tests: on top the prompt, below it examples of the tests with
-    their expected and actual result, at the bottom the conclusion. The tests that meet the
-    preconditions, those that violate them and the conclusion appear one per click."""
-    s = new_slide(prs, "Vom Vertrag zu den Tests")
+# The prompt for the implementation of Account, one sentence per line
+CONTRACT_IMPLEMENT_PROMPT = [
+    "Implementiere den Vertrag in Account.cs, sodass alle Tests bestehen.",
+    "Ändere die Tests nicht.",
+]
+# The same tests, run with Account after the implementation: all of them pass
+CONTRACT_TESTS_PASSED = [[(call, expected, True) for call, expected, _ in tests]
+                         for tests in CONTRACT_TESTS]
+
+
+def prompt_and_tests(prs, title, prompt, test_groups, conclusion_text):
+    """On top the prompt, below it examples of the tests with their expected and actual
+    result, at the bottom the conclusion. The tests that meet the preconditions, those that
+    violate them and the conclusion appear one per click."""
+    s = new_slide(prs, title)
     I = Inches
     tx, tw = M + PAD, CW - 2 * PAD
     ph = I(1.45)            # low: the tests need the space
     add_panel(s, M, TOP, CW, ph, CARD)
     add_text(s, tx, TOP + I(0.14), tw, I(0.35), "PROMPT", size=DIAGRAM, color=MUTED, bold=True)
     add_rich(s, tx, TOP + I(0.5), tw, ph - I(0.6),
-             [[(text, BODY, INK, BODY_FONT, False)] for text in CONTRACT_TEST_PROMPT],
+             [[(text, BODY, INK, BODY_FONT, False)] for text in prompt],
              space_after=0)
 
     my = BOTTOM - ACCOUNT_MSG_H
@@ -692,11 +702,11 @@ def slide_contract_tests(prs):
     h = my - GAP - y
     head_y = y + I(0.47)    # column titles, below the label
     top = head_y + I(0.36)
-    row_h = (y + h - I(0.1) - top) // sum(len(tests) for tests in CONTRACT_TESTS)
+    row_h = (y + h - I(0.1) - top) // sum(len(tests) for tests in test_groups)
     expected_x, mark_w = tx + I(5.2), I(1.15)
     mark_x = tx + tw - mark_w
     groups, row = [], 0
-    for tests in CONTRACT_TESTS:
+    for tests in test_groups:
         shapes = [] if groups else [    # the card and its titles come with the first tests
             add_panel(s, M, y, CW, h, CARD),
             add_text(s, tx, y + I(0.14), tw, I(0.35), "TESTS", size=DIAGRAM, color=MUTED,
@@ -723,10 +733,23 @@ def slide_contract_tests(prs):
     conclusion = s.shapes.add_group_shape([
         add_panel(s, M, my, CW, ACCOUNT_MSG_H, RED_BG),
         add_text(s, tx, my, tw, ACCOUNT_MSG_H,
-                 "Tests schlagen fehl: Account prüft seine Vorbedingungen noch nicht.",
+                 conclusion_text,
                  size=BODY, color=HL_TEXT, bold=True, anchor=MSO_ANCHOR.MIDDLE)])
     conclusion.name = "Conclusion"
     appear_on_click(s, *groups, conclusion)
+
+
+def slide_contract_tests(prs):
+    """From the contract to the tests: some of them fail."""
+    prompt_and_tests(prs, "Vom Vertrag zu den Tests", CONTRACT_TEST_PROMPT, CONTRACT_TESTS,
+                     "Tests schlagen fehl: Account prüft seine Vorbedingungen noch nicht.")
+
+
+def slide_contract_implementation(prs):
+    """From the contract to the implementation: all tests pass."""
+    prompt_and_tests(prs, "Vom Vertrag zur Implementierung", CONTRACT_IMPLEMENT_PROMPT,
+                     CONTRACT_TESTS_PASSED,
+                     "Alle Tests bestanden: Account prüft jetzt seine Vorbedingungen.")
 
 
 WITHDRAW_LIMIT = [  # (heading, value or condition)
@@ -1901,7 +1924,7 @@ def slide_summary(prs):
     appear_on_click(s, *takeaways)
 
 
-SLIDES = [slide_title, slide_goal, slide_program_prompt, slide_account_class, slide_account, slide_contract_idea, slide_contract_why, slide_invariant, slide_contract_benefits, slide_contract_tests, slide_blank, slide_blank, slide_task, slide_integration, slide_result,
+SLIDES = [slide_title, slide_goal, slide_program_prompt, slide_account_class, slide_account, slide_contract_idea, slide_contract_why, slide_invariant, slide_contract_benefits, slide_contract_tests, slide_contract_implementation, slide_blank, slide_blank, slide_task, slide_integration, slide_result,
           slide_backlog, slide_classes, slide_reasons, slide_cohesion, slide_coupling, slide_coupling_eur, slide_why, slide_modularization,
           slide_classes_und, slide_refactor_task,
           slide_new_classes, slide_change_separator, slide_change_eur,
