@@ -345,17 +345,17 @@ def bullet_item(p):
     pPr.append(pPr.makeelement(qn("a:buChar"), {"char": "▪"}))
 
 
-def constraint_list_card(s, x, w, h, label, entries, name_w=None):
+def constraint_list_card(s, x, w, h, label, entries, name_w=None, top=TOP):
     """Card with a label and a bullet list of entries (name, [(constraint, condition), ...]).
     With name_w the first constraint is on the line of its name, in a column that far from
     the left, and further lines are below the name; otherwise all constraints are below the
     name. Returns their text boxes."""
-    add_panel(s, x, TOP, w, h, CARD)
+    add_panel(s, x, top, w, h, CARD)
     x, w = x + PAD, w - 2 * PAD
     text_w = w + Inches(0.1)  # slightly into the right padding: the longest line just fits
-    add_text(s, x, TOP + PAD, text_w, Inches(0.35), label, size=DIAGRAM, color=ACCENT, bold=True)
+    add_text(s, x, top + PAD, text_w, Inches(0.35), label, size=DIAGRAM, color=ACCENT, bold=True)
     line_h, gap = Inches(0.41), Inches(0.12)
-    y = TOP + PAD + Inches(0.45)
+    y = top + PAD + Inches(0.45)
     constraints = []
     for name, items in entries:
         box = add_text(s, x, y, name_w or w, line_h, name, size=BODY, color=INK)
@@ -375,16 +375,18 @@ def constraint_list_card(s, x, w, h, label, entries, name_w=None):
     return constraints
 
 
-def product_constraint_cards(s, ix, inputs_label, outputs_label, h=PRODUCT_H, inputs_w=None):
+def product_constraint_cards(s, ix, inputs_label, outputs_label, h=PRODUCT_H, inputs_w=None,
+                             top=TOP):
     """Two cards from ix to the right margin: the constraints of the inputs and of the
     outputs of Product; equally wide unless inputs_w is given. Returns the text boxes of
     the constraints."""
     total = M + CW - ix - GAP
     iw = inputs_w or total // 2
     name_w = Inches(1.65)
-    return (constraint_list_card(s, ix, iw, h, inputs_label, PRODUCT_INPUTS, name_w=name_w)
+    return (constraint_list_card(s, ix, iw, h, inputs_label, PRODUCT_INPUTS, name_w=name_w,
+                                 top=top)
             + constraint_list_card(s, ix + iw + GAP, total - iw, h, outputs_label,
-                                   PRODUCT_OUTPUTS, name_w=name_w))
+                                   PRODUCT_OUTPUTS, name_w=name_w, top=top))
 
 
 def slide_product(prs):
@@ -409,7 +411,7 @@ def slide_product(prs):
     answer = s.shapes.add_group_shape([
         add_panel(s, M, ay, CW, msg_h, CARD),
         add_text(s, M + PAD, ay, CW - 2 * PAD, msg_h,
-                 "Am besten in der Klasse selbst: Wir brauchen einen Vertrag (Contract).",
+                 "Am besten in der Product-Klasse selbst: Wir brauchen einen Vertrag (Contract).",
                  size=BODY, color=ACCENT, bold=True, anchor=MSO_ANCHOR.MIDDLE)])
     answer.name = "Answer"
 
@@ -421,13 +423,28 @@ CONTRACT_IDEA = ("Wenn Sie versprechen, die Komponente nur mit erfüllter Vorbed
                  "dann verspricht die Komponente, dass die Ausgaben die Nachbedingung erfüllen.")
 
 
+# Bertrand Meyer's idea in our own words (a paraphrase, so no quotation marks and "Vgl.")
+CONTRACT_MEYER = ("Die Beziehung zwischen einer Klasse und ihren Clients wird als formale "
+                  "Vereinbarung betrachtet, die die Rechte und Pflichten jeder Partei ausdrückt.")
+CONTRACT_SOURCE = ("Vgl. Meyer, B. (1997): Object-Oriented Software Construction, 2. Aufl., "
+                   "Prentice Hall.")
+
+
 def slide_contract_idea(prs):
-    """The idea of the contract: the two cards of the slide before without the
-    code, as pre- and postconditions, below them the mutual promise."""
-    s = new_slide(prs, "Die Idee des Vertrags")
-    product_constraint_cards(s, M, "Vorbedingungen für die Eingaben",
-                             "Nachbedingungen für die Ausgaben",
-                             h=BOTTOM - STRATEGY_H - GAP - TOP)
+    """The idea of the contract: on top how Meyer defines it, below it the two cards of the slide
+    before as pre- and postconditions, at the bottom the mutual promise."""
+    s = new_slide(prs, "Design by Contract")
+    qh = Inches(1.45)
+    add_panel(s, M, TOP, CW, qh, CARD)
+    idea = add_rich(s, M + PAD, TOP, CW - 2 * PAD, qh, [
+        [(CONTRACT_MEYER, BODY, INK, BODY_FONT, False)],
+        [(CONTRACT_SOURCE, DIAGRAM, MUTED, BODY_FONT, False)]])
+    idea.text_frame.vertical_anchor = MSO_ANCHOR.MIDDLE
+
+    top = TOP + qh + GAP
+    product_constraint_cards(s, M, "Vorbedingungen für die Product-Eingaben",
+                             "Nachbedingungen für die Product-Ausgaben",
+                             h=BOTTOM - STRATEGY_H - GAP - top, top=top)
     strategy_message(s, CONTRACT_IDEA)
 
 
@@ -442,7 +459,7 @@ CONTRACT_CALLS = [
 
 # Who is to blame when a condition is violated: (condition, remark, who, class)
 BLAME = [
-    ("Vorbedingung", None, "der Aufrufer", "Program"),
+    ("Vorbedingung", None, "der Client", "Program"),
     ("Nachbedingung", "(bei erfüllter Vorbedingung)", "die Komponente", "Product"),
 ]
 CONTRACT_BENEFITS = [  # (benefit, explanation)
@@ -476,7 +493,7 @@ def slide_contract_why(prs):
     y = qy + qh + GAP
     h = BOTTOM - STRATEGY_H - GAP - y
     dw = I(5.75)
-    checks = sequence_diagram(s, M, y, dw, h, CONTRACT_CALLS, roles=("Aufrufer", "Komponente"))
+    checks = sequence_diagram(s, M, y, dw, h, CONTRACT_CALLS, roles=("Client", "Komponente"))
 
     # Right: who is to blame
     bx = M + dw + GAP

@@ -826,3 +826,49 @@ commit
 ## 2026-12-25 13:00
 
 commit
+
+## 2026-12-25 13:31
+
+в этот слайд засунь цитату из 
+Meyer, B. (1992): Applying "Design by Contract". IEEE Computer 25(10), S. 40–51. DOI: 10.1109/2.161279
+
+
+Design by Contract: viewing the relationship between a class and its clients as a
+formal agreement, expressing each party’s rights and obligations.. потом блок "Wenn sie verprechen", и только потом блоки с фор и нахбенинунгами
+
+## 2026-12-25 13:32
+
+источник цитаты другой:
+Meyer, B. (1997): Object-Oriented Software Construction, 2. Aufl., Prentice Hall.
+
+## 2026-12-25 13:35
+
+переведи цитату. тайтл - deign by contract,. перенеси блок wenn sie вниз.
+
+## 2026-12-25 13:43
+
+без кавычек. это неточная цитата
+
+## 2026-12-25 13:47
+
+я поменял презенташку
+
+## 2026-12-25 13:47
+
+да
+
+## 2026-12-25 13:48
+
+в предыдущем слайде мы говорили clients, here we talk about aufrufer
+
+## 2026-12-25 13:49
+
+undo last changes
+
+## 2026-12-25 13:49
+
+mach überall clients.
+
+## 2026-12-25 13:51
+
+commit
