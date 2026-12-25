@@ -424,7 +424,7 @@ CONTRACT_IDEA = ("Wenn Sie versprechen, die Komponente nur mit erfüllter Vorbed
 
 
 # Bertrand Meyer's idea in our own words (a paraphrase, so no quotation marks and "Vgl.")
-CONTRACT_MEYER = ("Die Beziehung zwischen einer Klasse und ihren Clients wird als formale "
+CONTRACT_MEYER = ("Die Beziehung zwischen einer Klasse und ihren Clients (Aufrufern) wird als formale "
                   "Vereinbarung betrachtet, die die Rechte und Pflichten jeder Partei ausdrückt.")
 CONTRACT_SOURCE = ("Vgl. Meyer, B. (1997): Object-Oriented Software Construction, 2. Aufl., "
                    "Prentice Hall.")
@@ -463,8 +463,9 @@ BLAME = [
     ("Nachbedingung", "(bei erfüllter Vorbedingung)", "die Komponente", "Product"),
 ]
 CONTRACT_BENEFITS = [  # (benefit, explanation)
-    ("Fehler früh finden:", "an der Ursache, nicht erst auf der Rechnung"),
-    ("Keine doppelten Prüfungen:", "Zuständigkeit ist geklärt"),
+    ("Klare Verantwortung:", "jede Bedingung gehört genau einer Seite"),
+    ("Keine doppelten Prüfungen:", "weniger Code, weniger Komplexität"),
+    ("Fehler früh finden:", "die verletzte Bedingung zeigt die Ursache"),
     ("Ausführbare Spezifikation:", "auch für KI-generierten Code"),
 ]
 CONTRACT_MOTTO = ("Ohne Vertrag gibt es ein falsches Ergebnis.",

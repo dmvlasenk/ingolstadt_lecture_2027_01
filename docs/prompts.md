@@ -872,3 +872,21 @@ mach überall clients.
 ## 2026-12-25 13:51
 
 commit
+
+## 2026-12-25 13:52
+
+напиши тут для clients в скобках афруфер
+
+## 2026-12-25 14:09
+
+нынешние 2 убери. 
+добавь этот пункты
+
+Klare Verantwortung: jede Bedingung gehört genau einer Seite.
+Keine doppelten Prüfungen: weniger Code, weniger Komplexität
+
+Fehler früh finden: die verletzte Bedingung zeigt die Ursache
+
+## 2026-12-25 14:18
+
+commit
