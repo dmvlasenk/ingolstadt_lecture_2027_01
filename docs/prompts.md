@@ -1587,3 +1587,62 @@ i changed presentation. try to improve formulations
 ## 2026-12-26 17:06:45
 
 commit
+
+## 2026-12-26 20:39:05
+
+next slide:
+
+Slide title: Let the Agent Decide
+
+Left: screenshot of the agent's pull request diff
+[PLACEHOLDER: changed files + added line <PackageReference Include="ClosedXML" ... />]
+
+Right, large:
+Questions asked by the agent: 0
+
+Bottom:
+"The pull request shows the result — no alternatives, no rationale."
+
+## 2026-12-26 20:45:16
+
+rename file names according to the names from prefious slides
+
+## 2026-12-26 20:48:48
+
+make another way. instead of screenshot ß - prompt again, some statistics: added new library, this classes changed, this - added, total LOC changes
+
+## 2026-12-26 20:50:29
+
+on all previous slide replace ClosedXML with ??? and change description
+
+## 2026-12-26 20:51:29
+
+no, description should be smthl .Excel Third-party library
+
+## 2026-12-26 20:56:28
+
+extend the block: smth. like  architeccgure: program as orchestrator- Do not write adout or new classes, only add line: Files: xxx changed, xxx added
+
+## 2026-12-26 20:57:02
+
+which files are really changed? please check
+
+## 2026-12-26 20:58:51
+
+yhou changed also gitignore. i.e. 4 files
+
+## 2026-12-26 21:00:12
+
+split into two blocks: architecture decisions and implementation statistics
+
+## 2026-12-26 21:00:56
+
+dislike. one under another. you can make question block less
+
+## 2026-12-26 21:03:44
+
+the summry smth like the architecture decision is done based on common needs, not based on your real needs.
+
+## 2026-12-26 21:04:41
+
+commit

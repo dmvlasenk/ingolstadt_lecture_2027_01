@@ -188,18 +188,22 @@ def slide_task(prs):
              color=HL_TEXT, bold=True, align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE)
 
 
+# Slides 4 to 7: the Excel library is still open, slide 9 shows the choice of the agent
+LIBRARY = "???"
+
+
 # Slide 4: the first way to implement the task, Account uses the Excel library directly
 # (name, description lines); each one uses the next
 VARIANT1_CHAIN = [
     ("Program", ["Operates the account", "according to user input"]),
     ("Account", ["Holds the account data", "and writes Excel file"]),
-    ("ClosedXML", ["Third-party library", "for Excel files"]),
+    (LIBRARY, ["Third-party Excel library"]),
 ]
 VARIANT1_PROS = ["Smallest change: one class, one package"]
 VARIANT1_CONS = [
     "Single responsibility is broken: Account now has two jobs",
     "Account logic depends on a file format library",
-    "Every user of Account gets ClosedXML as well",
+    "Every user of Account gets the Excel library as well",
     "Unit tests of Account now write files",
 ]
 
@@ -245,7 +249,7 @@ def slide_variant1(prs):
     step = (BOTTOM - bh - TOP) // (len(VARIANT1_CHAIN) - 1)
     for i, (name, description) in enumerate(VARIANT1_CHAIN):
         y = TOP + i * step
-        described_box(s, x, y, bw, bh, name, description, red=name == "ClosedXML",
+        described_box(s, x, y, bw, bh, name, description, red=name == LIBRARY,
                       name_size=SMALL)
         if i:
             uses_down(s, x + bw // 2, y - step + bh, y)
@@ -270,8 +274,8 @@ def slide_variant2(prs):
     in the code; the slide uses the name from slide_variant3."""
     s = new_slide(prs, "Variant 2: Program as Orchestrator")
     I = Inches
-    aw, bw, bh = I(2.7), I(2.35), I(1.25)   # columns as in slide_variant3, height
-    ax, bx = M, M + aw + I(1.5)
+    aw, bw, bh = I(2.6), I(2.6), I(1.25)   # columns as in slide_variant3, height
+    ax, bx = M, M + aw + I(1.4)
     ac, bc = ax + aw // 2, bx + bw // 2
     row = [TOP + k * (BOTTOM - bh - TOP) // 2 for k in range(3)]    # as in slide_variant1
 
@@ -283,7 +287,7 @@ def slide_variant2(prs):
                   name_size=SMALL)
     described_box(s, bx, row[1], bw, bh, "ExcelLogWriter", ["Writes the Excel file"],
                   name_size=SMALL)
-    described_box(s, bx, row[2], bw, bh, "ClosedXML", ["Third-party library", "for Excel files"],
+    described_box(s, bx, row[2], bw, bh, LIBRARY, ["Third-party Excel library"],
                   red=True, name_size=SMALL)
     uses_down(s, ac, row[0] + bh, row[1])
     uses_down(s, bc, row[0] + bh, row[1])
@@ -310,8 +314,8 @@ def slide_variant3(prs):
     advantages and disadvantages on the right, one list per click."""
     s = new_slide(prs, "Variant 3: Adapter Pattern")
     I = Inches
-    aw, bw, bh = I(2.7), I(2.35), I(0.95)    # left and right column, height
-    ax, bx = M, M + aw + I(1.5)     # room for "implements" between the columns
+    aw, bw, bh = I(2.6), I(2.6), I(0.95)    # left and right column, height
+    ax, bx = M, M + aw + I(1.4)     # room for "implements" between the columns
     ac, bc = ax + aw // 2, bx + bw // 2
     row = [TOP + k * (BOTTOM - bh - TOP) // 3 for k in range(4)]
 
@@ -323,7 +327,7 @@ def slide_variant3(prs):
     box(ax, 1, "Account", "Holds the account data")
     box(ax, 2, "ILogWriter", "Interface for logging")
     box(bx, 2, "ExcelLogWriter", "Writes the Excel file")
-    box(bx, 3, "ClosedXML", "Third-party library", red=True)
+    box(bx, 3, LIBRARY, "Third-party Excel library", red=True)
     uses_down(s, ac, row[0] + bh, row[1])
     uses_down(s, ac, row[1] + bh, row[2])
     uses_down(s, bc, row[2] + bh, row[3])
@@ -357,7 +361,7 @@ def slide_compare(prs):
                      bold=bold, align=PP_ALIGN.CENTER)
 
     def box(x, y, w, name):
-        shape = class_box(s, x, y, w, bh, name, red=name == "ClosedXML", size=DIAGRAM,
+        shape = class_box(s, x, y, w, bh, name, red=name == LIBRARY, size=DIAGRAM,
                           wrap=False)
         # narrower than MONO_FONT: two boxes and the arrow fit side by side
         shape.text_frame.paragraphs[0].runs[0].font.name = BODY_FONT
@@ -368,7 +372,7 @@ def slide_compare(prs):
     # Variant 1: one chain, centred in its column
     x1, y = M, rows(3)
     heading(x1, wide, 1, "Account writes file")
-    for k, name in enumerate(["Program", "Account", "ClosedXML"]):
+    for k, name in enumerate(["Program", "Account", LIBRARY]):
         box(x1 + (wide - rw) // 2, y[k], rw, name)
         if k:
             down(x1 + wide // 2, y[k - 1], y[k])
@@ -380,7 +384,7 @@ def slide_compare(prs):
     box(x2, y[0], wide, "Program")
     box(x2, y[1], lw, "Account")
     box(right, y[1], rw, "ExcelLogWriter")
-    box(right, y[2], rw, "ClosedXML")
+    box(right, y[2], rw, LIBRARY)
     down(x2 + lw // 2, y[0], y[1])
     down(right + rw // 2, y[0], y[1])
     down(right + rw // 2, y[1], y[2])
@@ -394,7 +398,7 @@ def slide_compare(prs):
         if k:
             down(x3 + lw // 2, y[k - 1], y[k])
     box(right, y[2], rw, "ExcelLogWriter")
-    box(right, y[3], rw, "ClosedXML")
+    box(right, y[3], rw, LIBRARY)
     implements_arrow(s, right, y[2] + bh // 2, x3 + lw, y[2] + bh // 2)
     down(right + rw // 2, y[2], y[3])
 
@@ -438,6 +442,69 @@ def slide_questions(prs):
     decision = s.shapes.add_group_shape([panel, text])
     decision.name = "Decision"
     appear_on_click(s, decision)
+
+
+# Slide 9: what the agent delivered, from commit 73f2082 (all files but docs/prompts.md)
+AGENT_RESULT = [    # (block, [(label, value)])
+    ("Architecture decisions", [("Structure", "Program as orchestrator"),
+                                ("New library", "ClosedXML")]),
+    ("Implementation statistics", [("Files", "4 changed, 3 added"),
+                                   ("Lines", "164 added, 2 removed")]),
+]
+AGENT_MESSAGE = "The agent decided based on common needs, not on your real needs."
+
+
+def slide_agent(prs):
+    """The task again as the prompt, below it what the agent changed; on the right the
+    number of questions it asked;
+    the message below, highlighted as on slide_questions, appears on click."""
+    s = new_slide(prs, "Let the Agent Decide")
+    I = Inches
+    msg_h = I(1.0)
+    h = BOTTOM - TOP - GAP - msg_h
+    w = I(9.2)
+
+    # Left: the prompt (the task of slide 3), below it the decisions and the statistics
+    prompt_h, gap = I(1.5), I(0.2)
+    tx, tw = M + PAD, w - 2 * PAD
+    add_panel(s, M, TOP, w, prompt_h, CODE_BG)
+    add_text(s, tx, TOP + I(0.18), tw, I(0.35), "PROMPT", size=DIAGRAM, color=CODE_DIM, bold=True)
+    add_text(s, tx, TOP + I(0.58), tw, I(0.75), TASK_DESCRIPTION, size=SMALL,
+             color=CODE_FG)
+
+    # one block under the other: the heading on the left, its values on the right
+    bh = (h - prompt_h - 2 * gap) // 2
+    head_w, label_w, row_h = I(2.6), I(1.75), I(0.45)
+    for k, (head, rows) in enumerate(AGENT_RESULT):
+        by = TOP + prompt_h + gap + k * (bh + gap)
+        add_panel(s, M, by, w, bh, CARD)
+        add_text(s, tx, by, head_w - PAD, bh, head, size=SMALL, color=ACCENT, bold=True,
+                 anchor=MSO_ANCHOR.MIDDLE)
+        y = by + (bh - len(rows) * row_h) // 2
+        for label, value in rows:
+            add_text(s, tx + head_w, y, label_w, row_h, label, size=BODY, color=MUTED,
+                     anchor=MSO_ANCHOR.MIDDLE)
+            add_text(s, tx + head_w + label_w, y, tw - head_w - label_w, row_h, value,
+                     size=BODY, color=INK, bold=True, anchor=MSO_ANCHOR.MIDDLE)
+            y += row_h
+
+    # Right: the number of questions
+    rx = M + w + GAP
+    rw = M + CW - rx
+    add_panel(s, rx, TOP, rw, h, CARD)
+    add_text(s, rx + PAD, TOP + I(0.5), rw - 2 * PAD, I(1.0), "Questions asked by the agent:",
+             size=BODY, color=INK, bold=True, align=PP_ALIGN.CENTER)
+    add_text(s, rx + PAD, TOP + I(1.5), rw - 2 * PAD, h - I(1.8), "0", size=138,
+             color=ACCENT, font=HEAD_FONT, bold=True, align=PP_ALIGN.CENTER,
+             anchor=MSO_ANCHOR.MIDDLE)
+
+    y = BOTTOM - msg_h
+    panel = add_panel(s, M, y, CW, msg_h, RED_BG)
+    text = add_text(s, M + PAD, y, CW - 2 * PAD, msg_h, AGENT_MESSAGE, size=28,
+                    color=HL_TEXT, bold=True, align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE)
+    message = s.shapes.add_group_shape([panel, text])
+    message.name = "Message"
+    appear_on_click(s, message)
 
 
 GOAL = ("To become familiar with the approaches to handling the long-term risks "
@@ -1146,8 +1213,8 @@ def slide_inversion(prs):
 
 
 SLIDES = [slide_title, slide_start, slide_task, slide_variant1, slide_variant2,
-          slide_variant3, slide_compare, slide_questions, slide_goal, slide_product,
-          slide_risks, slide_actions, slide_wrap, slide_inversion, slide_summary]
+          slide_variant3, slide_compare, slide_questions, slide_agent, slide_goal,
+          slide_product, slide_risks, slide_actions, slide_wrap, slide_inversion, slide_summary]
 
 
 if __name__ == "__main__":
