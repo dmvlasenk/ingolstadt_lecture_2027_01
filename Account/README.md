@@ -1,6 +1,6 @@
 # Account
 
-A small C# console program that simulates withdrawing money at a cash machine. The class `Account` holds the balance and contains all the account logic.
+A small C# console program that simulates withdrawing money at a cash machine. The class `Account` holds the balance and contains all the account logic. Every withdrawal is written to an Excel file.
 
 ## Usage
 
@@ -23,6 +23,8 @@ Withdrawal (empty line to quit):
 
 Numbers use a decimal point. If an input is not a number, the program asks again.
 
+Every withdrawal is added as a row (time, withdrawal, balance after it) to `transactions.xlsx` in the current folder. The file is overwritten at every start of the program, so it only contains the withdrawals of the last run; copy it first if you want to keep it. Excel itself is not needed. If the file cannot be written, for example because it is open in Excel, the program reports this (at the start, or for the withdrawal that is missing in the file) and ends with exit code 1.
+
 Run the tests:
 
 ```shell
@@ -43,6 +45,8 @@ dotnet test Account.slnx
 | Path | Content |
 |---|---|
 | `src/Account/Account.cs` | The `Account` class with the account logic |
+| `src/Account/Transaction.cs` | A withdrawal that has been carried out |
+| `src/Account/ExcelTransactionLog.cs` | Writes transactions to the Excel file, with the library [ClosedXML](https://github.com/ClosedXML/ClosedXML) |
 | `src/Account/Program.cs` | Console input and output |
-| `tests/Account.Tests` | Unit tests of `Account`, with German display names |
+| `tests/Account.Tests` | Tests of `Account` and `ExcelTransactionLog`, with German display names |
 | `../.editorconfig` | Code style for the whole repository |

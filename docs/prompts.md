@@ -1256,3 +1256,19 @@ Making Architectural Decisions in AI-Driven Software Development
 ## 2026-12-26 14:27
 
 коммить
+
+## 2026-12-26 14:28
+
+Extend the account program: write every transaction to an Excel file
+
+## 2026-12-26 14:34
+
+установи расширение для вскод для просмотра экселевских файлов
+
+## 2026-12-26 14:38
+
+файл перезаписывай полностью при каждом старте програмы.
+
+## 2026-12-26 14:40
+
+коммить

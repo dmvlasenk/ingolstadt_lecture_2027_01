@@ -11,4 +11,8 @@
     <InternalsVisibleTo Include="Account.Tests" />
   </ItemGroup>
 
+  <ItemGroup>
+    <PackageReference Include="ClosedXML" Version="0.105.1" />
+  </ItemGroup>
+
 </Project>

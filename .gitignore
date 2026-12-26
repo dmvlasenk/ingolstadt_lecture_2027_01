@@ -492,3 +492,6 @@ ppt/projects/*/preview/
 
 # Scratch folder
 temp/
+
+# Written by the Account program
+*.xlsx

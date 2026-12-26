@@ -1,5 +1,18 @@
 using System.Globalization;
 
+const string TransactionFile = "transactions.xlsx";
+
+ExcelTransactionLog transactionLog;
+try
+{
+    transactionLog = new ExcelTransactionLog(TransactionFile);
+}
+catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+{
+    Console.Error.WriteLine($"{TransactionFile} cannot be created: {e.Message}");
+    return 1;
+}
+
 if (ReadAmount("Initial balance: ") is not { } initialBalance)
 {
     Console.Error.WriteLine("No initial balance was entered.");
@@ -12,6 +25,16 @@ while (ReadAmount("Withdrawal (empty line to quit): ") is { } withdrawal)
 {
     account.Withdraw(withdrawal);
     Console.WriteLine(string.Create(CultureInfo.InvariantCulture, $"Balance: {account.Balance}"));
+
+    try
+    {
+        transactionLog.Append(new Transaction(DateTime.Now, withdrawal, account.Balance));
+    }
+    catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+    {
+        Console.Error.WriteLine($"The withdrawal was not written to {TransactionFile}: {e.Message}");
+        return 1;
+    }
 }
 
 return 0;
