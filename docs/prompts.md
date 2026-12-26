@@ -1342,3 +1342,15 @@ account descrimpiton smth like bank account data
 ## 2026-12-26 15:06
 
 commit
+
+## 2026-12-26 15:06
+
+make description italic
+
+## 2026-12-26 15:07
+
+in center
+
+## 2026-12-26 15:08
+
+commit

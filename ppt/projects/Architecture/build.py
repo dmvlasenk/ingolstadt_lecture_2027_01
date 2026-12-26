@@ -97,7 +97,8 @@ def uml_class(s, x, y, w, name, description, *compartments):
         line(s, x, cy, x + w, cy).line.width = Pt(1.25)
         for i, member in enumerate(members):
             add_text(s, x + PAD, cy + pad + i * row_h, w - 2 * PAD, row_h, member,
-                     size=DIAGRAM, color=INK, font=MONO_FONT if k else BODY_FONT,
+                     size=DIAGRAM, color=INK, font=MONO_FONT if k else BODY_FONT, italic=k == 0,
+                     align=None if k else PP_ALIGN.CENTER,
                      anchor=MSO_ANCHOR.MIDDLE)
         cy += len(members) * row_h + 2 * pad
     return y + h
