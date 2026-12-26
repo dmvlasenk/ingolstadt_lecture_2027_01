@@ -1654,3 +1654,34 @@ can you formulate it better? more correct
 ## 2026-12-26 21:06:14
 
 commit
+
+## 2026-12-26 21:10:20
+
+следующий слайд
+чем чревато что агенты принимают архитектурные решения без спросу. и бест практисез на сегодняшний день
+
+## 2026-12-26 21:20:31
+
+блоки друг под другоа. первый блок - 
+к чему может привести неправильные архитектурыне решения: 
+- выбор и интеграция библиотек влияет на секьюрити и мейнтенабилити вашего продукта.  (и прилагательное описывающиее что у нас проблемы с лицензиями)
+- надо будет переписывать все больше количество кода в дальнейшей разработке
+- дубликации кода и к  невозможности переиспользования кода
+- худшая тестируемость продукта
+
+## 2026-12-26 21:22:09
+
+dilike. 
+write like this pattern: Choice and integration of Libraries affect ...
+
+## 2026-12-26 21:33:37
+
+best practises: Get infromation about architecturally significant requirements, constraints, and stakeholder concerns
+consider alternatives 
+document architecture decisions
+use tools for architectural checks 
+establish third-party management process (evaluation, automatic license and securtity checks, etc.)
+
+## 2026-12-26 21:35:24
+
+commit
