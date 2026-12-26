@@ -58,8 +58,8 @@ def slide_title(prs):
 
 
 # Slide 2; the questions are answered on slides 5 to 9 (1), 10 and 11 (2) and 12 (3)
-AGENT_GOAL = ("To learn how to keep control of architecture decisions "
-              "when AI agents write the code.")
+AGENT_GOAL = ("To become familiar with how architecture decisions arise in AI-driven "
+              "development — and who should make them")
 AGENT_QUESTIONS = [
     "Which trade-offs do architecture decisions involve?",
     "What are the architectural challenges of AI-generated code?",
@@ -463,7 +463,7 @@ def slide_questions(prs):
 # Slide 10: what the agent delivered, from commit 73f2082 (all files but docs/prompts.md)
 AGENT_RESULT = [    # (block, [(label, value)])
     ("Architecture decisions", [("Structure", "Program as orchestrator"),
-                                ("New library", "ClosedXML")]),
+                                ("New library", "ClosedXML 0.105.1")]),
     ("Implementation statistics", [("Files", "4 changed, 3 added"),
                                    ("Lines", "164 added, 2 removed")]),
 ]
