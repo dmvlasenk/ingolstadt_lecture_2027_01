@@ -21,7 +21,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))  # shar
 from deck_cli import run  # noqa: E402
 from deck_style import *  # noqa: E402,F403
 from pptx.enum.dml import MSO_LINE  # noqa: E402
-from pptx.oxml.ns import qn  # noqa: E402
+from pptx.oxml import parse_xml  # noqa: E402
+from pptx.oxml.ns import nsdecls, qn  # noqa: E402
 
 # Palette, cards and highlight colours come from deck_style (shared with the other decks).
 
@@ -184,19 +185,55 @@ def slide_start(prs):
 
 
 TASK_QUESTION = "Let us think: how can we implement this?"
+# The log file as Excel shows it, for the withdrawals of slide 3
+LOG_EXAMPLE = [
+    ("Time", "Withdrawal", "Balance"),
+    ("2026-12-26 22:57:35", "500,00", "1500,00"),
+    ("2026-12-26 22:57:39", "300,00", "1200,00"),
+]
+
+
+def excel_table(s, x, y, col_widths, row_h, rows):
+    """Table that looks like an Excel sheet: white cells, thin grid, bold header row."""
+    table = s.shapes.add_table(len(rows), len(col_widths), x, y, sum(col_widths),
+                               row_h * len(rows)).table
+    table.first_row = table.horz_banding = False
+    for col, width in zip(table.columns, col_widths):
+        col.width = width
+    for i, row in enumerate(rows):
+        table.rows[i].height = row_h
+        for j, value in enumerate(row):
+            cell = table.cell(i, j)
+            cell.vertical_anchor = MSO_ANCHOR.MIDDLE
+            cell.margin_top = cell.margin_bottom = 0
+            p = cell.text_frame.paragraphs[0]
+            p.alignment = PP_ALIGN.LEFT if i == 0 else PP_ALIGN.RIGHT
+            add_run(p, value, SMALL, INK, BODY_FONT, i == 0, False)
+            # the borders come before the fill in the cell properties
+            for side in ("lnL", "lnR", "lnT", "lnB"):
+                cell._tc.get_or_add_tcPr().append(parse_xml(
+                    f'<a:{side} {nsdecls("a")} w="9525"><a:solidFill>'
+                    f'<a:srgbClr val="BFBFBF"/></a:solidFill></a:{side}>'))
+            cell.fill.solid()
+            cell.fill.fore_color.rgb = WHITE
 
 
 def slide_task(prs):
-    """The task that extends the program and a question to the audience."""
+    """The task that extends the program, an example of the log file and a question to
+    the audience."""
     s = new_slide(prs, "Task for the Project Team")
     question_h = Inches(1.25)
     h = BOTTOM - TOP - GAP - question_h
     add_panel(s, M, TOP, CW, h, CARD)
     tx, tw = M + Inches(0.5), CW - Inches(1.0)
-    add_rich(s, tx, TOP, tw, h, [
-        [("Task description:", 30, ACCENT, BODY_FONT, True)],
-        [(TASK_DESCRIPTION, 30, INK, BODY_FONT, False)],
-    ], space_after=14).text_frame.vertical_anchor = MSO_ANCHOR.MIDDLE
+    add_rich(s, tx, TOP + Inches(0.25), tw, Inches(1.6), [
+        [("Task description:", 28, ACCENT, BODY_FONT, True)],
+        [(TASK_DESCRIPTION, 28, INK, BODY_FONT, False)],
+    ], space_after=6)
+    add_text(s, tx, TOP + Inches(1.97), tw, Inches(0.4), "Example of the Excel file:",
+             size=BODY, color=ACCENT, bold=True)
+    excel_table(s, tx, TOP + Inches(2.5), [Inches(3.2), Inches(2.2), Inches(2.2)],
+                Inches(0.45), LOG_EXAMPLE)
 
     y = BOTTOM - question_h
     add_panel(s, M, y, CW, question_h, RED_BG)
@@ -520,14 +557,14 @@ AGENT_RESULT = [    # (block, [(label, value)])
                                    ("Lines", "164 added, 2 removed")]),
 ]
 # The disadvantages of the chosen variant, see slide_variant2
-AGENT_MESSAGE = "The agent silently accepted the disadvantages of Variant 2 for us."
+AGENT_MESSAGE = "The AI agent silently accepted the disadvantages of Variant 2 for us."
 
 
 def slide_agent(prs):
     """The task again as the prompt, below it what the agent changed; on the right the
     number of questions it asked;
     the message below, highlighted as on slide_questions, appears on click."""
-    s = new_slide(prs, "Let the Agent Decide")
+    s = new_slide(prs, "Let the AI Agent Decide")
     I = Inches
     msg_h = I(1.0)
     h = BOTTOM - TOP - GAP - msg_h
@@ -561,7 +598,7 @@ def slide_agent(prs):
     rx = M + w + GAP
     rw = M + CW - rx
     add_panel(s, rx, TOP, rw, h, CARD)
-    add_text(s, rx + PAD, TOP + I(0.5), rw - 2 * PAD, I(1.0), "Questions asked by the agent:",
+    add_text(s, rx + PAD, TOP + I(0.5), rw - 2 * PAD, I(1.0), "Questions asked by the AI agent:",
              size=BODY, color=INK, bold=True, align=PP_ALIGN.CENTER)
     add_text(s, rx + PAD, TOP + I(1.5), rw - 2 * PAD, h - I(1.8), "0", size=138,
              color=ACCENT, font=HEAD_FONT, bold=True, align=PP_ALIGN.CENTER,
@@ -1085,10 +1122,10 @@ TAKEAWAYS = [
 AGENT_TAKEAWAYS = [
     ("The right architecture decision meets your product's requirements",
      "To make it, gather information and weigh the alternatives."),
-    ("Agents may decide without asking",
+    ("AI agents may decide without asking",
      "They assume typical needs. Your requirements and constraints may be different."),
     ("The architect is responsible for architecture decisions",
-     "Invest in tools, code reviews and agent instructions. "
+     "Invest in tools, code reviews and AI agent instructions. "
      "But remember: the responsibility is yours."),
 ]
 
