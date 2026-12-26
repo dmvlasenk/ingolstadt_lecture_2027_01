@@ -1646,3 +1646,11 @@ the summry smth like the architecture decision is done based on common needs, no
 ## 2026-12-26 21:04:41
 
 commit
+
+## 2026-12-26 21:05:38
+
+can you formulate it better? more correct
+
+## 2026-12-26 21:06:14
+
+commit

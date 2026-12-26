@@ -451,7 +451,7 @@ AGENT_RESULT = [    # (block, [(label, value)])
     ("Implementation statistics", [("Files", "4 changed, 3 added"),
                                    ("Lines", "164 added, 2 removed")]),
 ]
-AGENT_MESSAGE = "The agent decided based on common needs, not on your real needs."
+AGENT_MESSAGE = "The agent assumed typical needs instead of asking about yours."
 
 
 def slide_agent(prs):
