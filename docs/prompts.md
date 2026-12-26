@@ -1296,3 +1296,49 @@ Actual value was -300.
 ## 2026-12-26 14:46
 
 коммить.
+
+## 2026-12-26 14:51
+
+add a new slide 
+Slide title: Starting Point
+
+Left: "Existing program (from the first talk): ATM simulation"
+copy exacmple from slide 3 of Contract"
+Right: prompt given to the coding agent (as a quote):
+Extend the program: write every transaction to an Excel file in given format.
+
+## 2026-12-26 14:52
+
+switch with slide 2
+
+## 2026-12-26 14:55
+
+add a class diagram with account and program. move prompt on the next slide
+
+## 2026-12-26 14:57
+
+if we add a short description for classes into diagragram, is it uml-conform
+
+## 2026-12-26 14:59
+
+didnt understand. are uml diagrams with names and short decrcription standart-ok or not
+
+## 2026-12-26 15:00
+
+add short descriptions to the classes on slide 2
+
+## 2026-12-26 15:03
+
+make better description without commas and "and"
+
+## 2026-12-26 15:04
+
+by program smth. like manage account according to user input
+
+## 2026-12-26 15:05
+
+account descrimpiton smth like bank account data
+
+## 2026-12-26 15:06
+
+commit

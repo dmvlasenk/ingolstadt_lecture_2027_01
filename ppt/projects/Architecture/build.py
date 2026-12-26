@@ -57,9 +57,95 @@ def slide_title(prs):
              size=SMALL, color=MUTED)
 
 
-def slide_empty(prs):
-    """Empty slide: only the slide number and an empty title, content to follow."""
-    new_slide(prs, "")
+# Example run of the ATM program, as on slide 3 of the Contract deck
+ATM_RUN = ["Initial balance: 2000", "Withdrawal: 500", "Balance: 1500",
+           "Withdrawal: 300", "Balance: 1200"]
+AGENT_PROMPT = ("Extend the program: write every transaction to an Excel file "
+                "in given format.")
+
+
+# Public members of Account/src/Account/Account.cs, before the program is extended
+ACCOUNT_PROPERTIES = ["+ Balance: decimal"]
+ACCOUNT_METHODS = ["+ Account(initialBalance: decimal)", "+ Withdraw(withdrawal: decimal)"]
+
+
+PROGRAM_DESCRIPTION = "Operates the account according to user input"
+ACCOUNT_DESCRIPTION = "Holds the bank account data"
+
+UML_NAME_H, UML_ROW_H, UML_PAD = Inches(0.6), Inches(0.36), Inches(0.12)
+
+
+def uml_height(*compartments):
+    """Height of a uml_class box with a description and these member compartments."""
+    return UML_NAME_H + sum(n * UML_ROW_H + 2 * UML_PAD
+                            for n in [1] + [len(c) for c in compartments])
+
+
+def uml_class(s, x, y, w, name, description, *compartments):
+    """UML class box: the name and, below separator lines, a one-line description and
+    one compartment per member list. Returns the bottom edge."""
+    name_h, row_h, pad = UML_NAME_H, UML_ROW_H, UML_PAD
+    h = uml_height(*compartments)
+    box = add_panel(s, x, y, w, h, CARD)
+    box.adjustments[0] = 0
+    box.line.color.rgb = LINE
+    box.line.width = Pt(1.25)
+    add_text(s, x, y, w, name_h, name, size=SMALL, color=INK, font=MONO_FONT, bold=True,
+             align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE)
+    cy = y + name_h
+    for k, members in enumerate([[description], *compartments]):
+        line(s, x, cy, x + w, cy).line.width = Pt(1.25)
+        for i, member in enumerate(members):
+            add_text(s, x + PAD, cy + pad + i * row_h, w - 2 * PAD, row_h, member,
+                     size=DIAGRAM, color=INK, font=MONO_FONT if k else BODY_FONT,
+                     anchor=MSO_ANCHOR.MIDDLE)
+        cy += len(members) * row_h + 2 * pad
+    return y + h
+
+
+def slide_start(prs):
+    """Starting point: the existing program, an example run and its class diagram."""
+    s = new_slide(prs, "Starting Point")
+    I = Inches
+    add_text(s, M, TOP, CW, I(0.45), "Existing program (from the first talk): ATM simulation",
+             size=BODY, color=INK, bold=True)
+    y = TOP + I(0.7)
+
+    # Left: the example run
+    w = I(4.65)
+    add_panel(s, M, y, w, BOTTOM - y, CODE_BG)
+    ty = panel_header(s, M, y, w, "EXAMPLE", CODE_DIM, label_size=DIAGRAM)
+    rows = []
+    for text in ATM_RUN:
+        result = text.startswith("Balance")
+        rows.append([(text, SMALL, CODE_ACCENT if result else CODE_FG, MONO_FONT, result)])
+    add_rich(s, M + PAD, ty, w - 2 * PAD, BOTTOM - PAD - ty, rows, space_after=16)
+
+    # Right: class diagram, Program depends on Account (UML: dashed line, open arrowhead)
+    rx = M + w + GAP
+    rw = M + CW - rx
+    bw = I(5.6)
+    bx = rx + (rw - bw) // 2
+    cx = bx + bw // 2
+    # the diagram is as high as the example panel
+    account_y = BOTTOM - uml_height(ACCOUNT_PROPERTIES, ACCOUNT_METHODS)
+    program_bottom = uml_class(s, bx, y, bw, "Program", PROGRAM_DESCRIPTION)
+    uml_class(s, bx, account_y, bw, "Account", ACCOUNT_DESCRIPTION,
+              ACCOUNT_PROPERTIES, ACCOUNT_METHODS)
+    uses = arrow(s, cx, program_bottom, cx, account_y)
+    uses.line.dash_style = MSO_LINE.DASH
+    uses.line._get_or_add_ln().find(qn("a:tailEnd")).set("type", "arrow")
+    add_text(s, cx + I(0.2), program_bottom, I(1.5), account_y - program_bottom, "uses",
+             size=DIAGRAM, color=MUTED, anchor=MSO_ANCHOR.MIDDLE)
+
+
+def slide_agent_prompt(prs):
+    """The prompt that extends the program, as a quote."""
+    s = new_slide(prs, "Prompt Given to the Coding Agent")
+    add_panel(s, M, TOP, CW, BOTTOM - TOP, CARD)
+    inset = Inches(1.2)
+    add_text(s, M + inset, TOP, CW - 2 * inset, BOTTOM - TOP, f"“{AGENT_PROMPT}”",
+             size=TITLE, color=INK, italic=True, anchor=MSO_ANCHOR.MIDDLE)
 
 
 GOAL = ("To become familiar with the approaches to handling the long-term risks "
@@ -620,7 +706,7 @@ def layer(s, x, y, w, h, text, red=False):
     return box
 
 
-# Slide 7: a plain adapter, the framework still knows the adapter class
+# Slide 8: a plain adapter, the framework still knows the adapter class
 ADAPTER_PROS = [
     "Cheaper library swap: only the adapter is rewritten",
     "Our own API: the adapter is tailored to our needs",
@@ -630,7 +716,7 @@ ADAPTER_CONS = [
     "Works only if nobody bypasses the adapter",
     "Some libraries are too big to hide",
 ]
-# Slide 8: the adapter behind our own interface
+# Slide 9: the adapter behind our own interface
 INVERSION_PROS = [
     "Minimal product changes on a library swap: easier to build and test",
 ]
@@ -654,7 +740,7 @@ def slide_wrap(prs):
     """What to do, part 3: isolate the library behind an adapter."""
     s = new_slide(prs, "Isolate the library: Adapter pattern")
     I = Inches
-    # boxes, rows and key as on slide 8: the diagrams below their headings and the
+    # boxes, rows and key as on slide 9: the diagrams below their headings and the
     # key below them fill the height of the slide
     bh = I(0.62)
     ky = BOTTOM - I(0.45)
@@ -679,7 +765,7 @@ def slide_wrap(prs):
     line(s, lane, row[0] + bh // 2, lane, row[2] + bh // 2)
     arrow(s, lane, row[2] + bh // 2, lx, row[2] + bh // 2)
 
-    # Bottom: the key, at the left as on slide 8
+    # Bottom: the key, at the left as on slide 9
     key = add_panel(s, lane, ky, I(0.32), I(0.32), RED_BG)
     key.adjustments[0] = 0.25
     add_text(s, lane + I(0.45), ky - I(0.04), I(5), I(0.4),
@@ -712,7 +798,7 @@ def slide_wrap(prs):
     with_isolation.name = "With isolation"
 
     # Advantages and disadvantages of the adapter
-    px = rx + rw + I(0.5)   # where it starts on slide 8
+    px = rx + rw + I(0.5)   # where it starts on slide 9
     pw, ph = M + CW - px, (BOTTOM - TOP) * 42 // 100
     pros = bullet_list(s, px, TOP, pw, ph, "Advantages", ADAPTER_PROS)
     cons = bullet_list(s, px, TOP + ph, pw, BOTTOM - TOP - ph, "Disadvantages", ADAPTER_CONS)
@@ -741,7 +827,7 @@ def slide_inversion(prs):
 
     arrow(s, ac, row[0] + bh, ac, row[1])
     arrow(s, ac, row[1] + bh, ac, row[2])
-    # applications use the interface directly, past the framework, as on slide 7
+    # applications use the interface directly, past the framework, as on slide 8
     lane = ax - I(0.4)
     line(s, ax, row[0] + bh // 2, lane, row[0] + bh // 2)
     line(s, lane, row[0] + bh // 2, lane, row[2] + bh // 2)
@@ -766,7 +852,7 @@ def slide_inversion(prs):
              size=DIAGRAM, color=MUTED, align=PP_ALIGN.CENTER)
     arrow(s, bc, row[2] + bh, bc, row[3])
 
-    # Legend below the diagram, as on slide 7
+    # Legend below the diagram, as on slide 8
     key = add_panel(s, lane, ky, I(0.32), I(0.32), RED_BG)
     key.adjustments[0] = 0.25
     add_text(s, lane + I(0.45), ky - I(0.04), I(5), I(0.4),
@@ -781,8 +867,8 @@ def slide_inversion(prs):
     appear_on_click(s, pros, cons)
 
 
-SLIDES = [slide_title, slide_empty, slide_goal, slide_product, slide_risks, slide_actions,
-          slide_wrap, slide_inversion, slide_summary]
+SLIDES = [slide_title, slide_start, slide_agent_prompt, slide_goal, slide_product,
+          slide_risks, slide_actions, slide_wrap, slide_inversion, slide_summary]
 
 
 if __name__ == "__main__":
