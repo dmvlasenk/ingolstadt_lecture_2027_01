@@ -1,5 +1,5 @@
 """Build ppt/projects/Architecture/Architecture.pptx: trial lecture (15 min, English)
-"Managing Third-Party Dependencies in Long-Lived Software".
+"Making Architectural Decisions in AI-Driven Software Development".
 
 Learning objective: you can classify a dependency risk and decide whether isolating
 the library helps.
@@ -29,7 +29,7 @@ from pptx.oxml.ns import qn  # noqa: E402
 # DIAGRAM for text in diagrams, labels and secondary notes.
 DIAGRAM = 18
 
-TALK = "Managing Third-Party Dependencies in Long-Lived Software"
+TALK = "Making Architectural Decisions in AI-Driven Software Development"
 OBJECTIVE = ("You can classify a dependency risk and decide whether "
              "isolating the library helps.")
 
@@ -41,7 +41,8 @@ def slide_title(prs):
     s.background.fill.fore_color.rgb = WHITE
     I = Inches
     x, w = M + I(0.52), CW - I(0.6)
-    add_text(s, x, I(1.8), w, I(2.1), TALK,
+    # Narrower than the other lines, so that "AI-Driven" is not split at the hyphen
+    add_text(s, x, I(1.8), w - I(0.8), I(2.1), TALK,
              size=48, color=INK, font=HEAD_FONT, bold=True, anchor=MSO_ANCHOR.BOTTOM)
     rule = s.shapes.add_shape(MSO_SHAPE.RECTANGLE, x, I(4.12), I(1.6), I(0.07))
     rule.fill.solid()
@@ -49,11 +50,16 @@ def slide_title(prs):
     rule.line.fill.background()
     rule.shadow.inherit = False
     add_text(s, x, I(4.4), w, I(0.6),
-             "Choose, watch, isolate",
+             "Who Drives Whom?",
              size=BODY, color=MUTED)
     add_text(s, x, I(4.95), w, I(0.4),
              "Dr. Dmitry Vlasenko",
              size=SMALL, color=MUTED)
+
+
+def slide_empty(prs):
+    """Empty slide: only the slide number and an empty title, content to follow."""
+    new_slide(prs, "")
 
 
 GOAL = ("To become familiar with the approaches to handling the long-term risks "
@@ -614,7 +620,7 @@ def layer(s, x, y, w, h, text, red=False):
     return box
 
 
-# Slide 6: a plain adapter, the framework still knows the adapter class
+# Slide 7: a plain adapter, the framework still knows the adapter class
 ADAPTER_PROS = [
     "Cheaper library swap: only the adapter is rewritten",
     "Our own API: the adapter is tailored to our needs",
@@ -624,7 +630,7 @@ ADAPTER_CONS = [
     "Works only if nobody bypasses the adapter",
     "Some libraries are too big to hide",
 ]
-# Slide 7: the adapter behind our own interface
+# Slide 8: the adapter behind our own interface
 INVERSION_PROS = [
     "Minimal product changes on a library swap: easier to build and test",
 ]
@@ -648,7 +654,7 @@ def slide_wrap(prs):
     """What to do, part 3: isolate the library behind an adapter."""
     s = new_slide(prs, "Isolate the library: Adapter pattern")
     I = Inches
-    # boxes, rows and key as on slide 7: the diagrams below their headings and the
+    # boxes, rows and key as on slide 8: the diagrams below their headings and the
     # key below them fill the height of the slide
     bh = I(0.62)
     ky = BOTTOM - I(0.45)
@@ -673,7 +679,7 @@ def slide_wrap(prs):
     line(s, lane, row[0] + bh // 2, lane, row[2] + bh // 2)
     arrow(s, lane, row[2] + bh // 2, lx, row[2] + bh // 2)
 
-    # Bottom: the key, at the left as on slide 7
+    # Bottom: the key, at the left as on slide 8
     key = add_panel(s, lane, ky, I(0.32), I(0.32), RED_BG)
     key.adjustments[0] = 0.25
     add_text(s, lane + I(0.45), ky - I(0.04), I(5), I(0.4),
@@ -706,7 +712,7 @@ def slide_wrap(prs):
     with_isolation.name = "With isolation"
 
     # Advantages and disadvantages of the adapter
-    px = rx + rw + I(0.5)   # where it starts on slide 7
+    px = rx + rw + I(0.5)   # where it starts on slide 8
     pw, ph = M + CW - px, (BOTTOM - TOP) * 42 // 100
     pros = bullet_list(s, px, TOP, pw, ph, "Advantages", ADAPTER_PROS)
     cons = bullet_list(s, px, TOP + ph, pw, BOTTOM - TOP - ph, "Disadvantages", ADAPTER_CONS)
@@ -735,7 +741,7 @@ def slide_inversion(prs):
 
     arrow(s, ac, row[0] + bh, ac, row[1])
     arrow(s, ac, row[1] + bh, ac, row[2])
-    # applications use the interface directly, past the framework, as on slide 6
+    # applications use the interface directly, past the framework, as on slide 7
     lane = ax - I(0.4)
     line(s, ax, row[0] + bh // 2, lane, row[0] + bh // 2)
     line(s, lane, row[0] + bh // 2, lane, row[2] + bh // 2)
@@ -760,7 +766,7 @@ def slide_inversion(prs):
              size=DIAGRAM, color=MUTED, align=PP_ALIGN.CENTER)
     arrow(s, bc, row[2] + bh, bc, row[3])
 
-    # Legend below the diagram, as on slide 6
+    # Legend below the diagram, as on slide 7
     key = add_panel(s, lane, ky, I(0.32), I(0.32), RED_BG)
     key.adjustments[0] = 0.25
     add_text(s, lane + I(0.45), ky - I(0.04), I(5), I(0.4),
@@ -775,8 +781,8 @@ def slide_inversion(prs):
     appear_on_click(s, pros, cons)
 
 
-SLIDES = [slide_title, slide_goal, slide_product, slide_risks, slide_actions, slide_wrap,
-          slide_inversion, slide_summary]
+SLIDES = [slide_title, slide_empty, slide_goal, slide_product, slide_risks, slide_actions,
+          slide_wrap, slide_inversion, slide_summary]
 
 
 if __name__ == "__main__":
