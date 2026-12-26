@@ -613,9 +613,16 @@ def slide_agent(prs):
     appear_on_click(s, message)
 
 
-# Slide 11
-IMPACTS = ["Maintainability", "Licensing", "Security",
-           "Testability", "Development speed", "Reliability"]
+# Slide 11: (quality, what the agent's decision affects in the example), short; the facts
+# are from commit 73f2082, the packages are the transitive dependencies of ClosedXML 0.105.1
+IMPACTS = [
+    ("Maintainability", "Logging code inside Program"),
+    ("Licensing", "License of ClosedXML"),
+    ("Security", "Security audit of ClosedXML and its 7 dependencies"),
+    ("Testability", "Tests for logging in Program"),
+    ("Development speed", "Effort for new log targets"),
+    ("Reliability", "Completeness of the log"),
+]
 IMPACT_RULE = "Wrong architecture decisions are costly and can kill a product."
 # Slide 12: every item fits on one line
 AGENT_PRACTICES = [
@@ -642,16 +649,19 @@ def conclusion(s, text):
 
 
 def slide_impact(prs):
-    """What architecture decisions affect: all qualities as a list in one card, below it
-    the conclusion."""
-    s = new_slide(prs, "What Architecture Decisions Affect")
+    """What the agent's decisions affect: one row per quality in a card, the quality on the
+    left and what is affected in the example on the right; below it the conclusion."""
+    s = new_slide(prs, "What the AI Agent's Decisions Affect")
     h, pad_y = BOTTOM - TOP - GAP - CONCLUSION_H, Inches(0.2)
     add_panel(s, M, TOP, CW, h, CARD)
     row_h = (h - 2 * pad_y) // len(IMPACTS)
-    for i, text in enumerate(IMPACTS):
-        box = add_text(s, M + 2 * PAD, TOP + pad_y + i * row_h, CW - 4 * PAD, row_h, text,
-                       size=28, color=INK, anchor=MSO_ANCHOR.MIDDLE)
-        bullet(box.text_frame.paragraphs[0], Inches(0.45))
+    x, label_w = M + PAD, Inches(3.0)
+    for i, (quality, affected) in enumerate(IMPACTS):
+        y = TOP + pad_y + i * row_h
+        add_text(s, x, y, label_w, row_h, quality, size=BODY, color=ACCENT, bold=True,
+                 anchor=MSO_ANCHOR.MIDDLE)
+        add_text(s, x + label_w, y, CW - 2 * PAD - label_w, row_h, affected, size=BODY,
+                 color=INK, anchor=MSO_ANCHOR.MIDDLE)
     conclusion(s, IMPACT_RULE)
 
 
