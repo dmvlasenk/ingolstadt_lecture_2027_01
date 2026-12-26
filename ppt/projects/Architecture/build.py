@@ -27,7 +27,9 @@ from pptx.oxml.ns import nsdecls, qn  # noqa: E402
 # Palette, cards and highlight colours come from deck_style (shared with the other decks).
 
 # Font sizes as in the modularization deck: BODY (24) for slide text and headings,
-# DIAGRAM for text in diagrams, labels and secondary notes.
+# DIAGRAM for text in diagrams, labels and secondary notes, 28 only for the highlighted
+# message at the bottom. Slide titles are in HEAD_FONT, class names and code in MONO_FONT,
+# everything else in BODY_FONT; headings inside a slide are bold in ACCENT.
 DIAGRAM = 18
 
 TALK = "Making Architectural Decisions in AI-Driven Software Development"
@@ -114,7 +116,8 @@ def uml_class(s, x, y, w, name, description, *compartments):
         line(s, x, cy, x + w, cy).line.width = Pt(1.25)
         for i, member in enumerate(members):
             add_text(s, x + PAD, cy + pad + i * row_h, w - 2 * PAD, row_h, member,
-                     size=DIAGRAM, color=INK, font=MONO_FONT if k else BODY_FONT, italic=k == 0,
+                     size=DIAGRAM, color=INK if k else MUTED,
+                     font=MONO_FONT if k else BODY_FONT, italic=k == 0,
                      align=None if k else PP_ALIGN.CENTER,
                      anchor=MSO_ANCHOR.MIDDLE)
         cy += len(members) * row_h + 2 * pad
@@ -227,8 +230,8 @@ def slide_task(prs):
     add_panel(s, M, TOP, CW, h, CARD)
     tx, tw = M + Inches(0.5), CW - Inches(1.0)
     add_rich(s, tx, TOP + Inches(0.25), tw, Inches(1.6), [
-        [("Task description:", 28, ACCENT, BODY_FONT, True)],
-        [(TASK_DESCRIPTION, 28, INK, BODY_FONT, False)],
+        [("Task description:", BODY, ACCENT, BODY_FONT, True)],
+        [(TASK_DESCRIPTION, BODY, INK, BODY_FONT, False)],
     ], space_after=6)
     add_text(s, tx, TOP + Inches(1.97), tw, Inches(0.4), "Example of the Excel file:",
              size=BODY, color=ACCENT, bold=True)
@@ -448,9 +451,9 @@ def slide_compare(prs):
     s = new_slide(prs, "What Should We Prefer?")
     I = Inches
     bh, top = I(0.65), TOP + I(1.3)
-    space = I(0.5)                      # between the variants
+    space = I(0.4)                      # between the variants
     wide = (CW - 2 * space) // 3        # every variant has the same width
-    lw, rw = I(1.35), I(1.8)            # boxes in a diagram with two columns
+    lw, rw = I(1.42), I(1.98)           # boxes in a diagram with two columns
     right_dx = wide - rw                # where its right column starts
 
     def rows(n):
@@ -464,10 +467,8 @@ def slide_compare(prs):
                      bold=bold, align=PP_ALIGN.CENTER)
 
     def box(variant, x, y, w, name):
-        shape = class_box(s, x, y, w, bh, name, red=name in CHANGED[variant],
-                          size=DIAGRAM, wrap=False)
-        # narrower than MONO_FONT: two boxes and the arrow fit side by side
-        shape.text_frame.paragraphs[0].runs[0].font.name = BODY_FONT
+        class_box(s, x, y, w, bh, name, red=name in CHANGED[variant],
+                  size=DIAGRAM, wrap=False)
 
     def down(x, y1, y2):
         uses_arrow(s, x, y1 + bh, x, y2)
@@ -525,24 +526,37 @@ ARCHITECT_QUESTIONS = [
 ARCHITECT_DECISION = "The answers drive the decision"
 
 
+# Card above a conclusion bar (slides 9, 11 and 12): the rows have the same height on
+# every slide, six of them fill the card
+CONCLUSION_H = Inches(1.0)
+LIST_CARD_H = BOTTOM - TOP - GAP - CONCLUSION_H
+LIST_ROW_H = (LIST_CARD_H - 2 * Inches(0.2)) // 6
+
+
+def list_card(s, n):
+    """Card for a list of n rows; returns the top of each row, the block centred."""
+    add_panel(s, M, TOP, CW, LIST_CARD_H, CARD)
+    top = TOP + (LIST_CARD_H - n * LIST_ROW_H) // 2
+    return [top + i * LIST_ROW_H for i in range(n)]
+
+
+def bullet_card(s, items):
+    """Card with one bullet per item."""
+    for y, text in zip(list_card(s, len(items)), items):
+        box = add_text(s, M + PAD, y, CW - 2 * PAD, LIST_ROW_H, text,
+                       size=BODY, color=INK, anchor=MSO_ANCHOR.MIDDLE)
+        bullet(box.text_frame.paragraphs[0])
+
+
 def slide_questions(prs):
     """Questions of an architect in a card; the decision below, highlighted as on
     slide_task, appears on click."""
     s = new_slide(prs, "What an Architect Asks")
-    decision_h = Inches(1.0)
-    h = BOTTOM - TOP - GAP - decision_h
-    add_panel(s, M, TOP, CW, h, CARD)
-    questions = add_rich(s, M + Inches(0.5), TOP, CW - Inches(1.0), h,
-                         [[(q, 28, INK, BODY_FONT, False)] for q in ARCHITECT_QUESTIONS],
-                         space_after=0)
-    questions.text_frame.vertical_anchor = MSO_ANCHOR.MIDDLE
-    for i, para in enumerate(questions.text_frame.paragraphs):
-        para.space_before = Pt(14 if i else 0)
-        bullet(para)
+    bullet_card(s, ARCHITECT_QUESTIONS)
 
-    y = BOTTOM - decision_h
-    panel = add_panel(s, M, y, CW, decision_h, RED_BG)
-    text = add_text(s, M + PAD, y, CW - 2 * PAD, decision_h, ARCHITECT_DECISION, size=28,
+    y = BOTTOM - CONCLUSION_H
+    panel = add_panel(s, M, y, CW, CONCLUSION_H, RED_BG)
+    text = add_text(s, M + PAD, y, CW - 2 * PAD, CONCLUSION_H, ARCHITECT_DECISION, size=28,
                     color=HL_TEXT, bold=True, align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE)
     decision = s.shapes.add_group_shape([panel, text])
     decision.name = "Decision"
@@ -584,7 +598,7 @@ def slide_agent(prs):
     for k, (head, rows) in enumerate(AGENT_RESULT):
         by = TOP + prompt_h + gap + k * (bh + gap)
         add_panel(s, M, by, w, bh, CARD)
-        add_text(s, tx, by, head_w - PAD, bh, head, size=SMALL, color=ACCENT, bold=True,
+        add_text(s, tx, by, head_w - PAD, bh, head, size=BODY, color=ACCENT, bold=True,
                  anchor=MSO_ANCHOR.MIDDLE)
         y = by + (bh - len(rows) * row_h) // 2
         for label, value in rows:
@@ -634,9 +648,6 @@ AGENT_PRACTICES = [
 AGENT_RULE = "The architect is responsible, so the architect decides, not the AI."
 
 
-CONCLUSION_H = Inches(1.0)
-
-
 def conclusion(s, text):
     """Highlighted conclusion at the bottom of a slide; appears on click."""
     y = BOTTOM - CONCLUSION_H
@@ -652,12 +663,8 @@ def slide_impact(prs):
     """What the agent's decisions affect: one row per quality in a card, the quality on the
     left and what is affected in the example on the right; below it the conclusion."""
     s = new_slide(prs, "What the AI Agent's Decisions Affect")
-    h, pad_y = BOTTOM - TOP - GAP - CONCLUSION_H, Inches(0.2)
-    add_panel(s, M, TOP, CW, h, CARD)
-    row_h = (h - 2 * pad_y) // len(IMPACTS)
-    x, label_w = M + PAD, Inches(3.0)
-    for i, (quality, affected) in enumerate(IMPACTS):
-        y = TOP + pad_y + i * row_h
+    x, label_w, row_h = M + PAD, Inches(3.0), LIST_ROW_H
+    for y, (quality, affected) in zip(list_card(s, len(IMPACTS)), IMPACTS):
         add_text(s, x, y, label_w, row_h, quality, size=BODY, color=ACCENT, bold=True,
                  anchor=MSO_ANCHOR.MIDDLE)
         add_text(s, x + label_w, y, CW - 2 * PAD - label_w, row_h, affected, size=BODY,
@@ -668,13 +675,7 @@ def slide_impact(prs):
 def slide_practices(prs):
     """Best practices in a card; the conclusion below appears on click."""
     s = new_slide(prs, "Best Practices Today")
-    h, pad_y = BOTTOM - TOP - GAP - CONCLUSION_H, Inches(0.25)
-    add_panel(s, M, TOP, CW, h, CARD)
-    row_h = (h - 2 * pad_y) // len(AGENT_PRACTICES)
-    for i, text in enumerate(AGENT_PRACTICES):
-        box = add_text(s, M + PAD, TOP + pad_y + i * row_h, CW - 2 * PAD, row_h, text,
-                       size=BODY, color=INK, anchor=MSO_ANCHOR.MIDDLE)
-        bullet(box.text_frame.paragraphs[0])
+    bullet_card(s, AGENT_PRACTICES)
     conclusion(s, AGENT_RULE)
 
 
@@ -1159,16 +1160,16 @@ def takeaway_slide(prs, slide_heading, items):
     tx, tw = M + 2 * PAD, CW - 4 * PAD
     # Block height from its text (about 90 characters per body line); equal gaps
     # above, between and below the blocks
-    head_h, line_h = I(0.6), I(0.42)
+    head_h, line_h = I(0.48), I(0.42)     # heading to text as on slides 4 to 7
     heights = [head_h + math.ceil(len(text) / 90) * line_h for _, text in items]
     gap = (ch - sum(heights)) // (len(items) + 1)
     takeaways = []
     by = TOP + gap
     for i, ((head, text), bh) in enumerate(zip(items, heights)):
-        title = add_text(s, tx, by, tw, head_h, head, size=BODY, color=INK,
-                         font=HEAD_FONT, bold=True)
+        title = add_text(s, tx, by, tw, head_h, head, size=BODY, color=ACCENT,
+                         bold=True)
         body = add_text(s, tx, by + head_h, tw, bh - head_h, text, size=BODY,
-                        color=MUTED)
+                        color=INK)
         by += bh + gap
         group = [panel, title, body] if i == 0 else [title, body]
         takeaway = s.shapes.add_group_shape(group)
