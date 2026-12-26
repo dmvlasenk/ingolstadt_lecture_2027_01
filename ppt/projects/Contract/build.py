@@ -553,9 +553,9 @@ CONTRACT_TEST_PROMPT = [
 CONTRACT_TESTS = [
     [("new Account(100)", "Balance = 100", True),
      ("Withdraw(30.50) bei Balance = 100", "Balance = 69.50", True)],
-    [("new Account(–100)", "ArgumentException", False),
-     ("Withdraw(–50) bei Balance = 100", "ArgumentException, Balance = 100", False),
-     ("Withdraw(2500) bei Balance = 2000", "ArgumentException, Balance = 2000", False)],
+    [("new Account(–100)", "Exception", False),
+     ("Withdraw(–50) bei Balance = 100", "Exception, Balance = 100", False),
+     ("Withdraw(2500) bei Balance = 2000", "Exception, Balance = 2000", False)],
 ]
 
 
@@ -684,7 +684,7 @@ def slide_contract_review(prs):
     conclusion = s.shapes.add_group_shape([
         add_panel(s, M, my, CW, ACCOUNT_MSG_H, RED_BG),
         add_text(s, tx, my, tw, ACCOUNT_MSG_H,
-                 "Nachbedingungen und Invarianten brauchen ein Code-Review.",
+                 "Ob der Code Nachbedingungen und Invarianten prüft, zeigt nur das Code-Review.",
                  size=BODY, color=HL_TEXT, bold=True, anchor=MSO_ANCHOR.MIDDLE)])
     conclusion.name = "Conclusion"
     appear_on_click(s, *answers, conclusion)

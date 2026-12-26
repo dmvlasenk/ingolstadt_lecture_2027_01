@@ -1219,3 +1219,19 @@ Aufwand für Pflege und Laufzeit
 ## 2026-12-25 21:27
 
 commit
+
+## 2026-12-26 13:52
+
+везде вместо ArgumentException или других типов экспешанов пиши просто Exception
+
+## 2026-12-26 13:52
+
+везде в презенташке вместо ArgumentException или других типов экспешанов пиши просто Exception
+
+## 2026-12-26 13:53
+
+замени вывод на Ob der Code Nachbedingungen und Invarianten prüft, zeigt nur das Code-Review
+
+## 2026-12-26 13:54
+
+commit
