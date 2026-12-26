@@ -519,7 +519,8 @@ AGENT_RESULT = [    # (block, [(label, value)])
     ("Implementation statistics", [("Files", "4 changed, 3 added"),
                                    ("Lines", "164 added, 2 removed")]),
 ]
-AGENT_MESSAGE = "The agent assumed typical needs instead of asking about yours."
+# The disadvantages of the chosen variant, see slide_variant2
+AGENT_MESSAGE = "The agent silently accepted the disadvantages of Variant 2 for us."
 
 
 def slide_agent(prs):
