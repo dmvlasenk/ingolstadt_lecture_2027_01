@@ -1531,3 +1531,35 @@ delte third disadvantage. add one more: hard to implement mechanism guarantees t
 ## 2026-12-26 16:38
 
 commit
+
+## 2026-12-26 16:39
+
+how can we call this approach?
+
+## 2026-12-26 16:43
+
+make smht. like Program as Orchestrator
+
+## 2026-12-26 16:49
+
+next slide: what should we prefer. place all 3 diagrams.
+
+## 2026-12-26 16:50
+
+switch variant 2 and variant 3
+
+## 2026-12-26 16:52
+
+try to have same widht for all slides
+
+## 2026-12-26 16:52
+
+make the same width for all diagrams on the slide
+
+## 2026-12-26 16:53
+
+in variant 1 sidze of blocks should be like in variant 2 and 3
+
+## 2026-12-26 16:53
+
+commit

@@ -236,7 +236,7 @@ def variant_lists(s, pros, cons):
 
 
 def slide_variant1(prs):
-    """Variant 1, laid out like slide_variant2: the dependency chain from top to bottom on
+    """Variant 1, laid out like slide_variant3: the dependency chain from top to bottom on
     the left with the library highlighted, the lists on the right."""
     s = new_slide(prs, "Variant 1: Account Writes the Excel File")
     I = Inches
@@ -252,12 +252,51 @@ def slide_variant1(prs):
     variant_lists(s, VARIANT1_PROS, VARIANT1_CONS)
 
 
-# Slide 5: the second way, Account owns the interface and ExcelLogWriter implements it
+# Slide 5: the way the program in Account/src/Account is built, Program calls both classes
 VARIANT2_PROS = [
+    "Account stays unchanged",
+    "Library swap: only the log class changes",
+]
+VARIANT2_CONS = [
+    "Hard to guarantee that every transaction is logged when the program grows",
+    "Program depends on the concrete log class",
+    "Hard to keep Excel file and account data consistent, e.g. on write errors",
+]
+
+
+def slide_variant2(prs):
+    """Variant 2, the current source code: Program on top uses Account and the log class
+    side by side; only the log class uses the library. It is called ExcelTransactionLog
+    in the code; the slide uses the name from slide_variant3."""
+    s = new_slide(prs, "Variant 2: Program as Orchestrator")
+    I = Inches
+    aw, bw, bh = I(2.7), I(2.35), I(1.25)   # columns as in slide_variant3, height
+    ax, bx = M, M + aw + I(1.5)
+    ac, bc = ax + aw // 2, bx + bw // 2
+    row = [TOP + k * (BOTTOM - bh - TOP) // 2 for k in range(3)]    # as in slide_variant1
+
+    # Program spans both columns, so that both arrows go straight down
+    described_box(s, ax, row[0], bx + bw - ax, bh, "Program",
+                  ["Operates the account according to user input", "and logs every withdrawal"],
+                  name_size=SMALL)
+    described_box(s, ax, row[1], aw, bh, "Account", ["Holds the account data"],
+                  name_size=SMALL)
+    described_box(s, bx, row[1], bw, bh, "ExcelLogWriter", ["Writes the Excel file"],
+                  name_size=SMALL)
+    described_box(s, bx, row[2], bw, bh, "ClosedXML", ["Third-party library", "for Excel files"],
+                  red=True, name_size=SMALL)
+    uses_down(s, ac, row[0] + bh, row[1])
+    uses_down(s, bc, row[0] + bh, row[1])
+    uses_down(s, bc, row[1] + bh, row[2])
+    variant_lists(s, VARIANT2_PROS, VARIANT2_CONS)
+
+
+# Slide 6: the third way, Account owns the interface and ExcelLogWriter implements it
+VARIANT3_PROS = [
     "Library swap: only ExcelLogWriter changes",
     "Unit tests of Account need no file",
 ]
-VARIANT2_CONS = [
+VARIANT3_CONS = [
     "Larger change: Account, Program and a new ExcelLogWriter",
     "An initialization mechanism is needed to plug in the ExcelLogWriter",
     "Harder to follow in the debugger",
@@ -265,11 +304,11 @@ VARIANT2_CONS = [
 ]
 
 
-def slide_variant2(prs):
-    """Variant 2, laid out like slide_inversion: Program, Account and the interface on the
+def slide_variant3(prs):
+    """Variant 3, laid out like slide_inversion: Program, Account and the interface on the
     left, ExcelLogWriter implements the interface and is the only part that uses the library;
     advantages and disadvantages on the right, one list per click."""
-    s = new_slide(prs, "Variant 2: Adapter Pattern")
+    s = new_slide(prs, "Variant 3: Adapter Pattern")
     I = Inches
     aw, bw, bh = I(2.7), I(2.35), I(0.95)    # left and right column, height
     ax, bx = M, M + aw + I(1.5)     # room for "implements" between the columns
@@ -293,46 +332,76 @@ def slide_variant2(prs):
     add_text(s, ax + aw, mid - I(0.42), bx - ax - aw, I(0.32), "implements",
              size=DIAGRAM, color=MUTED, align=PP_ALIGN.CENTER)
 
-    variant_lists(s, VARIANT2_PROS, VARIANT2_CONS)
-
-
-# Slide 6: the way the program in Account/src/Account is built, Program calls both classes
-VARIANT3_PROS = [
-    "Account stays unchanged",
-    "Library swap: only the log class changes",
-]
-VARIANT3_CONS = [
-    "Hard to guarantee that every transaction is logged when the program grows",
-    "Program depends on the concrete log class",
-    "Hard to keep Excel file and account data consistent, e.g. on write errors",
-]
-
-
-def slide_variant3(prs):
-    """Variant 3, the current source code: Program on top uses Account and the log class
-    side by side; only the log class uses the library. It is called ExcelTransactionLog
-    in the code; the slide uses the name from slide_variant2."""
-    s = new_slide(prs, "Variant 3: Separate Class for the Excel File")
-    I = Inches
-    aw, bw, bh = I(2.7), I(2.35), I(1.25)   # columns as in slide_variant2, height
-    ax, bx = M, M + aw + I(1.5)
-    ac, bc = ax + aw // 2, bx + bw // 2
-    row = [TOP + k * (BOTTOM - bh - TOP) // 2 for k in range(3)]    # as in slide_variant1
-
-    # Program spans both columns, so that both arrows go straight down
-    described_box(s, ax, row[0], bx + bw - ax, bh, "Program",
-                  ["Operates the account according to user input", "and logs every withdrawal"],
-                  name_size=SMALL)
-    described_box(s, ax, row[1], aw, bh, "Account", ["Holds the account data"],
-                  name_size=SMALL)
-    described_box(s, bx, row[1], bw, bh, "ExcelLogWriter", ["Writes the Excel file"],
-                  name_size=SMALL)
-    described_box(s, bx, row[2], bw, bh, "ClosedXML", ["Third-party library", "for Excel files"],
-                  red=True, name_size=SMALL)
-    uses_down(s, ac, row[0] + bh, row[1])
-    uses_down(s, bc, row[0] + bh, row[1])
-    uses_down(s, bc, row[1] + bh, row[2])
     variant_lists(s, VARIANT3_PROS, VARIANT3_CONS)
+
+
+def slide_compare(prs):
+    """Question to the audience: the diagrams of the three variants side by side, laid out
+    as on their own slides, with class names only."""
+    s = new_slide(prs, "What Should We Prefer?")
+    I = Inches
+    bh, top = I(0.65), TOP + I(1.3)
+    space = I(0.5)                      # between the variants
+    wide = (CW - 2 * space) // 3        # every variant has the same width
+    lw, rw = I(1.35), I(1.8)            # boxes in a diagram with two columns
+    right_dx = wide - rw                # where its right column starts
+
+    def rows(n):
+        return [top + k * (BOTTOM - bh - top) // (n - 1) for k in range(n)]
+
+    def heading(x, w, number, name):
+        for y, h, text, size, color, bold in (
+                (TOP, I(0.45), f"Variant {number}", BODY, ACCENT, True),
+                (TOP + I(0.45), I(0.4), name, DIAGRAM, INK, False)):
+            add_text(s, x, y, w, h, text, size=size, color=color,
+                     bold=bold, align=PP_ALIGN.CENTER)
+
+    def box(x, y, w, name):
+        shape = class_box(s, x, y, w, bh, name, red=name == "ClosedXML", size=DIAGRAM,
+                          wrap=False)
+        # narrower than MONO_FONT: two boxes and the arrow fit side by side
+        shape.text_frame.paragraphs[0].runs[0].font.name = BODY_FONT
+
+    def down(x, y1, y2):
+        uses_arrow(s, x, y1 + bh, x, y2)
+
+    # Variant 1: one chain, centred in its column
+    x1, y = M, rows(3)
+    heading(x1, wide, 1, "Account writes file")
+    for k, name in enumerate(["Program", "Account", "ClosedXML"]):
+        box(x1 + (wide - rw) // 2, y[k], rw, name)
+        if k:
+            down(x1 + wide // 2, y[k - 1], y[k])
+
+    # Variant 2: Program spans both columns
+    x2, y = x1 + wide + space, rows(3)
+    right = x2 + right_dx
+    heading(x2, wide, 2, "Program as orchestrator")
+    box(x2, y[0], wide, "Program")
+    box(x2, y[1], lw, "Account")
+    box(right, y[1], rw, "ExcelLogWriter")
+    box(right, y[2], rw, "ClosedXML")
+    down(x2 + lw // 2, y[0], y[1])
+    down(right + rw // 2, y[0], y[1])
+    down(right + rw // 2, y[1], y[2])
+
+    # Variant 3: the adapter implements the interface
+    x3, y = x2 + wide + space, rows(4)
+    right = x3 + right_dx
+    heading(x3, wide, 3, "Adapter pattern")
+    for k, name in enumerate(["Program", "Account", "ILogWriter"]):
+        box(x3, y[k], lw, name)
+        if k:
+            down(x3 + lw // 2, y[k - 1], y[k])
+    box(right, y[2], rw, "ExcelLogWriter")
+    box(right, y[3], rw, "ClosedXML")
+    implements_arrow(s, right, y[2] + bh // 2, x3 + lw, y[2] + bh // 2)
+    down(right + rw // 2, y[2], y[3])
+
+    for x in (x2, x3):
+        divider = line(s, x - space // 2, TOP, x - space // 2, BOTTOM)
+        divider.line.color.rgb = CARD_LINE
+        divider.line.width = Pt(1)
 
 
 GOAL = ("To become familiar with the approaches to handling the long-term risks "
@@ -1041,8 +1110,8 @@ def slide_inversion(prs):
 
 
 SLIDES = [slide_title, slide_start, slide_task, slide_variant1, slide_variant2,
-          slide_variant3, slide_goal, slide_product, slide_risks, slide_actions, slide_wrap,
-          slide_inversion, slide_summary]
+          slide_variant3, slide_compare, slide_goal, slide_product, slide_risks,
+          slide_actions, slide_wrap, slide_inversion, slide_summary]
 
 
 if __name__ == "__main__":
