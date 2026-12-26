@@ -1435,3 +1435,67 @@ in disadvantages write as first smth. like  Single responsibility is broken
 ## 2026-12-26 15:27
 
 commit
+
+## 2026-12-26 15:33
+
+next slide
+
+Slide title: Variant 2: Port and Adapter
+
+Diagram (boxes and arrows = references):
+Program → Account
+Program → ExcelLog
+ExcelLog → Account   (implements ITransactionLog)
+ExcelLog → ClosedXML
+Inside the Account box: interface ITransactionLog
+(ClosedXML highlighted)
+
+Properties:
+- Account depends only on its own interface
+- Only ExcelLog and Program see ClosedXML
+- Larger change: Account, Program and a new ExcelLog
+- Unit tests of Account use a test double instead of a file
+
+## 2026-12-26 15:35
+
+implements should be solid line according to uml, is it?
+
+## 2026-12-26 15:36
+
+do not understand. which line should be between excel log and itransactionlog
+
+## 2026-12-26 15:39
+
+[Image #1] make ItransactionLog as a separate block, do not make an arrow between program and excelLog. should be like here
+
+## 2026-12-26 15:41
+
+description is itransaactionLog is wrong
+
+## 2026-12-26 15:43
+
+[Image #2] instead of properties write dowsn advantages and disadvantages like here
+
+## 2026-12-26 15:44
+
+Rename excelLog into TransactionLogExcel
+
+## 2026-12-26 16:18
+
+i changed slide in presentation
+
+## 2026-12-26 16:20
+
+Disadvantege 2: An initialization mechanism is needed to plug in the ExcelLowWriter
+
+## 2026-12-26 16:21
+
+on diagram make excellogwriter less width.
+
+## 2026-12-26 16:22
+
+make design of slide 3 line in slide 4
+
+## 2026-12-26 16:23
+
+commit

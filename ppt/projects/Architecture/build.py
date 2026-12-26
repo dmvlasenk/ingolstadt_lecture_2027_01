@@ -112,6 +112,27 @@ def uses_arrow(s, x1, y1, x2, y2):
     return a
 
 
+def implements_arrow(s, x1, y1, x2, y2):
+    """UML realization, horizontal or vertical: dashed line with a hollow triangle at
+    (x2, y2). PowerPoint has no hollow arrowhead, so the triangle is a shape of its own."""
+    I = Inches
+    dx, dy = (x2 > x1) - (x2 < x1), (y2 > y1) - (y2 < y1)
+    tip_x, tip_y = x2 - dx * I(0.03), y2 - dy * I(0.03)
+    base_x, base_y = x2 - dx * I(0.22), y2 - dy * I(0.22)
+    half_x, half_y = dy * I(0.1), dx * I(0.1)
+    line(s, x1, y1, base_x, base_y).line.dash_style = MSO_LINE.DASH
+    path = s.shapes.build_freeform(tip_x, tip_y)
+    path.add_line_segments([(base_x - half_x, base_y - half_y),
+                            (base_x + half_x, base_y + half_y)], close=True)
+    head = path.convert_to_shape()
+    head.name = "Implements arrowhead"
+    head.fill.solid()
+    head.fill.fore_color.rgb = WHITE
+    head.line.color.rgb = LINE
+    head.line.width = Pt(2)
+    head.shadow.inherit = False
+
+
 def slide_start(prs):
     """Starting point: the existing program, an example run and its class diagram."""
     s = new_slide(prs, "Starting Point")
@@ -183,34 +204,96 @@ VARIANT1_CONS = [
 ]
 
 
+def described_box(s, x, y, w, h, name, description, red=False, name_size=BODY):
+    """Box of a variant diagram: the name and italic description lines, as on slide 2."""
+    box = class_box(s, x, y, w, h, name, description, red=red, size=DIAGRAM)
+    name_p, *description_ps = box.text_frame.paragraphs
+    name_p.runs[0].font.size = Pt(name_size)
+    name_p.space_after = Pt(4)
+    for p in description_ps:
+        p.runs[0].font.italic = True
+    return box
+
+
+VARIANT_LIST_X = Inches(7.35)   # the lists start at the same place on every variant slide
+
+
+def uses_down(s, x, top, bottom):
+    """Vertical "uses" arrow of a variant diagram with its label."""
+    uses_arrow(s, x, top, x, bottom)
+    add_text(s, x + Inches(0.2), top, Inches(1), bottom - top, "uses", size=DIAGRAM,
+             color=MUTED, anchor=MSO_ANCHOR.MIDDLE)
+
+
+def variant_lists(s, pros, cons):
+    """Advantages and disadvantages on the right of a variant slide, one list per click."""
+    x, split = VARIANT_LIST_X, Inches(1.9)
+    w = M + CW - x
+    appear_on_click(
+        s,
+        bullet_list(s, x, TOP, w, split, "Advantages", pros),
+        bullet_list(s, x, TOP + split, w, BOTTOM - TOP - split, "Disadvantages", cons))
+
+
 def slide_variant1(prs):
-    """Variant 1: the dependency chain on top with the library highlighted, advantages and
-    disadvantages below it, one list per click."""
+    """Variant 1, laid out like slide_variant2: the dependency chain from top to bottom on
+    the left with the library highlighted, the lists on the right."""
     s = new_slide(prs, "Variant 1: Account Writes the Excel File")
     I = Inches
-    n = len(VARIANT1_CHAIN)
-    bw, bh = I(3.1), I(1.5)
-    step = (CW - bw) // (n - 1)     # the chain is as wide as the content
-    y = TOP + I(0.05)
+    bw, bh = I(3.1), I(1.25)
+    x = M + (VARIANT_LIST_X - I(0.3) - M - bw) // 2     # centred in the space left of the lists
+    step = (BOTTOM - bh - TOP) // (len(VARIANT1_CHAIN) - 1)
     for i, (name, description) in enumerate(VARIANT1_CHAIN):
-        x = M + i * step
-        box = class_box(s, x, y, bw, bh, name, description, red=name == "ClosedXML",
-                        size=DIAGRAM)
-        name_p, *description_ps = box.text_frame.paragraphs
-        name_p.runs[0].font.size = Pt(BODY)
-        name_p.space_after = Pt(4)
-        for p in description_ps:
-            p.runs[0].font.italic = True    # as on slide 2
-        if i < n - 1:
-            uses_arrow(s, x + bw, y + bh // 2, x + step, y + bh // 2)
-            add_text(s, x + bw, y + bh // 2 - I(0.42), step - bw, I(0.35), "uses",
-                     size=DIAGRAM, color=MUTED, align=PP_ALIGN.CENTER)
+        y = TOP + i * step
+        described_box(s, x, y, bw, bh, name, description, red=name == "ClosedXML",
+                      name_size=SMALL)
+        if i:
+            uses_down(s, x + bw // 2, y - step + bh, y)
+    variant_lists(s, VARIANT1_PROS, VARIANT1_CONS)
 
-    py = y + bh + I(0.35)
-    cy = py + I(1.2)
-    pros = bullet_list(s, M, py, CW, cy - py, "Advantages", VARIANT1_PROS)
-    cons = bullet_list(s, M, cy, CW, BOTTOM - cy, "Disadvantages", VARIANT1_CONS)
-    appear_on_click(s, pros, cons)
+
+# Slide 5: the second way, Account owns the interface and ExcelLogWriter implements it
+VARIANT2_PROS = [
+    "Library swap: only ExcelLogWriter changes",
+    "Unit tests of Account need no file",
+]
+VARIANT2_CONS = [
+    "Larger change: Account, Program and a new ExcelLogWriter",
+    "An initialization mechanism is needed to plug in the ExcelLogWriter",
+    "Harder to follow in the debugger",
+    "Need a dummy implementation of ILogWriter for unit tests",
+]
+
+
+def slide_variant2(prs):
+    """Variant 2, laid out like slide_inversion: Program, Account and the interface on the
+    left, ExcelLogWriter implements the interface and is the only part that uses the library;
+    advantages and disadvantages on the right, one list per click."""
+    s = new_slide(prs, "Variant 2: Adapter Pattern")
+    I = Inches
+    aw, bw, bh = I(2.7), I(2.35), I(0.95)    # left and right column, height
+    ax, bx = M, M + aw + I(1.5)     # room for "implements" between the columns
+    ac, bc = ax + aw // 2, bx + bw // 2
+    row = [TOP + k * (BOTTOM - bh - TOP) // 3 for k in range(4)]
+
+    def box(x, k, name, description, red=False):
+        described_box(s, x, row[k], aw if x == ax else bw, bh, name, [description],
+                      red=red, name_size=SMALL)
+
+    box(ax, 0, "Program", "Operates the account")
+    box(ax, 1, "Account", "Holds the account data")
+    box(ax, 2, "ILogWriter", "Interface for logging")
+    box(bx, 2, "ExcelLogWriter", "Writes the Excel file")
+    box(bx, 3, "ClosedXML", "Third-party library", red=True)
+    uses_down(s, ac, row[0] + bh, row[1])
+    uses_down(s, ac, row[1] + bh, row[2])
+    uses_down(s, bc, row[2] + bh, row[3])
+    mid = row[2] + bh // 2
+    implements_arrow(s, bx, mid, ax + aw, mid)
+    add_text(s, ax + aw, mid - I(0.42), bx - ax - aw, I(0.32), "implements",
+             size=DIAGRAM, color=MUTED, align=PP_ALIGN.CENTER)
+
+    variant_lists(s, VARIANT2_PROS, VARIANT2_CONS)
 
 
 GOAL = ("To become familiar with the approaches to handling the long-term risks "
@@ -771,7 +854,7 @@ def layer(s, x, y, w, h, text, red=False):
     return box
 
 
-# Slide 9: a plain adapter, the framework still knows the adapter class
+# slide_wrap: a plain adapter, the framework still knows the adapter class
 ADAPTER_PROS = [
     "Cheaper library swap: only the adapter is rewritten",
     "Our own API: the adapter is tailored to our needs",
@@ -781,7 +864,7 @@ ADAPTER_CONS = [
     "Works only if nobody bypasses the adapter",
     "Some libraries are too big to hide",
 ]
-# Slide 10: the adapter behind our own interface
+# slide_inversion: the adapter behind our own interface
 INVERSION_PROS = [
     "Minimal product changes on a library swap: easier to build and test",
 ]
@@ -805,7 +888,7 @@ def slide_wrap(prs):
     """What to do, part 3: isolate the library behind an adapter."""
     s = new_slide(prs, "Isolate the library: Adapter pattern")
     I = Inches
-    # boxes, rows and key as on slide 10: the diagrams below their headings and the
+    # boxes, rows and key as in slide_inversion: the diagrams below their headings and the
     # key below them fill the height of the slide
     bh = I(0.62)
     ky = BOTTOM - I(0.45)
@@ -830,7 +913,7 @@ def slide_wrap(prs):
     line(s, lane, row[0] + bh // 2, lane, row[2] + bh // 2)
     arrow(s, lane, row[2] + bh // 2, lx, row[2] + bh // 2)
 
-    # Bottom: the key, at the left as on slide 10
+    # Bottom: the key, at the left as in slide_inversion
     key = add_panel(s, lane, ky, I(0.32), I(0.32), RED_BG)
     key.adjustments[0] = 0.25
     add_text(s, lane + I(0.45), ky - I(0.04), I(5), I(0.4),
@@ -863,7 +946,7 @@ def slide_wrap(prs):
     with_isolation.name = "With isolation"
 
     # Advantages and disadvantages of the adapter
-    px = rx + rw + I(0.5)   # where it starts on slide 10
+    px = rx + rw + I(0.5)   # where it starts in slide_inversion
     pw, ph = M + CW - px, (BOTTOM - TOP) * 42 // 100
     pros = bullet_list(s, px, TOP, pw, ph, "Advantages", ADAPTER_PROS)
     cons = bullet_list(s, px, TOP + ph, pw, BOTTOM - TOP - ph, "Disadvantages", ADAPTER_CONS)
@@ -892,32 +975,18 @@ def slide_inversion(prs):
 
     arrow(s, ac, row[0] + bh, ac, row[1])
     arrow(s, ac, row[1] + bh, ac, row[2])
-    # applications use the interface directly, past the framework, as on slide 9
+    # applications use the interface directly, past the framework, as in slide_wrap
     lane = ax - I(0.4)
     line(s, ax, row[0] + bh // 2, lane, row[0] + bh // 2)
     line(s, lane, row[0] + bh // 2, lane, row[2] + bh // 2)
     arrow(s, lane, row[2] + bh // 2, ax, row[2] + bh // 2)
     # The adapter implements our interface: the dependency points to us
-    # (UML realization: dashed line, hollow triangle; PowerPoint has no hollow arrowhead,
-    # so the triangle is a shape of its own)
-    iy = row[2] + bh // 2
-    tip, base, half = ax + bw + I(0.03), ax + bw + I(0.22), I(0.1)
-    impl = line(s, bx, iy, base, iy)
-    impl.line.dash_style = MSO_LINE.DASH
-    path = s.shapes.build_freeform(tip, iy)
-    path.add_line_segments([(base, iy - half), (base, iy + half)], close=True)
-    head = path.convert_to_shape()
-    head.name = "Implements arrowhead"
-    head.fill.solid()
-    head.fill.fore_color.rgb = WHITE
-    head.line.color.rgb = LINE
-    head.line.width = Pt(2)
-    head.shadow.inherit = False
+    implements_arrow(s, bx, row[2] + bh // 2, ax + bw, row[2] + bh // 2)
     add_text(s, ax + bw, row[2] + bh // 2 - I(0.38), bx - ax - bw, I(0.32), "implements",
              size=DIAGRAM, color=MUTED, align=PP_ALIGN.CENTER)
     arrow(s, bc, row[2] + bh, bc, row[3])
 
-    # Legend below the diagram, as on slide 9
+    # Legend below the diagram, as in slide_wrap
     key = add_panel(s, lane, ky, I(0.32), I(0.32), RED_BG)
     key.adjustments[0] = 0.25
     add_text(s, lane + I(0.45), ky - I(0.04), I(5), I(0.4),
@@ -932,8 +1001,8 @@ def slide_inversion(prs):
     appear_on_click(s, pros, cons)
 
 
-SLIDES = [slide_title, slide_start, slide_task, slide_variant1, slide_goal,
-          slide_product, slide_risks, slide_actions, slide_wrap, slide_inversion,
+SLIDES = [slide_title, slide_start, slide_task, slide_variant1, slide_variant2,
+          slide_goal, slide_product, slide_risks, slide_actions, slide_wrap, slide_inversion,
           slide_summary]
 
 
