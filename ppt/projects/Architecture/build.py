@@ -404,6 +404,42 @@ def slide_compare(prs):
         divider.line.width = Pt(1)
 
 
+# Slide 8: the questions that decide between the variants
+ARCHITECT_QUESTIONS = [
+    "Is this a one-off demo or a long-lived, growing product?",
+    "Which third-party Excel library should we use?",
+    "If writing fails (e.g. file is open), do we block the withdrawal?",
+    "Will other log targets follow (CSV, database)?",
+    "Will the Account class be reused elsewhere?",
+    "Do our other projects have a standard plug-in mechanism?",
+]
+ARCHITECT_DECISION = "The answers drive the decision"
+
+
+def slide_questions(prs):
+    """Questions of an architect in a card; the decision below, highlighted as on
+    slide_task, appears on click."""
+    s = new_slide(prs, "What an Architect Asks")
+    decision_h = Inches(1.0)
+    h = BOTTOM - TOP - GAP - decision_h
+    add_panel(s, M, TOP, CW, h, CARD)
+    questions = add_rich(s, M + Inches(0.5), TOP, CW - Inches(1.0), h,
+                         [[(q, 28, INK, BODY_FONT, False)] for q in ARCHITECT_QUESTIONS],
+                         space_after=0)
+    questions.text_frame.vertical_anchor = MSO_ANCHOR.MIDDLE
+    for i, para in enumerate(questions.text_frame.paragraphs):
+        para.space_before = Pt(14 if i else 0)
+        bullet(para)
+
+    y = BOTTOM - decision_h
+    panel = add_panel(s, M, y, CW, decision_h, RED_BG)
+    text = add_text(s, M + PAD, y, CW - 2 * PAD, decision_h, ARCHITECT_DECISION, size=28,
+                    color=HL_TEXT, bold=True, align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE)
+    decision = s.shapes.add_group_shape([panel, text])
+    decision.name = "Decision"
+    appear_on_click(s, decision)
+
+
 GOAL = ("To become familiar with the approaches to handling the long-term risks "
         "of using third-party libraries.")
 QUESTIONS = [
@@ -1110,8 +1146,8 @@ def slide_inversion(prs):
 
 
 SLIDES = [slide_title, slide_start, slide_task, slide_variant1, slide_variant2,
-          slide_variant3, slide_compare, slide_goal, slide_product, slide_risks,
-          slide_actions, slide_wrap, slide_inversion, slide_summary]
+          slide_variant3, slide_compare, slide_questions, slide_goal, slide_product,
+          slide_risks, slide_actions, slide_wrap, slide_inversion, slide_summary]
 
 
 if __name__ == "__main__":

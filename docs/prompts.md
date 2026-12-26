@@ -1563,3 +1563,27 @@ in variant 1 sidze of blocks should be like in variant 2 and 3
 ## 2026-12-26 16:53
 
 commit
+
+## 2026-12-26 16:56:36
+
+next slide
+
+Slide title: What an Architect Asks
+
+- Is the log required for auditing?
+- If writing fails (e.g. file is open): block the withdrawal or not?
+- Will other targets follow (CSV, database)?
+- Is Account used anywhere else?
+- Which licenses are allowed?
+
+Bottom, highlighted:
+"More targets planned, Account reused → Variant 2.
+One-off demo → Variant 1."
+
+## 2026-12-26 17:05:58
+
+i changed presentation. try to improve formulations
+
+## 2026-12-26 17:06:45
+
+commit
