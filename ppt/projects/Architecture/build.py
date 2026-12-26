@@ -227,26 +227,19 @@ VARIANT1_CONS = [
 ]
 
 
-# Boxes that are new or changed in a variant (the library keeps its own colour)
-CHANGED_BG = RGBColor(0xB5, 0xD6, 0xF7)
-CHANGED = {1: {"Account"},
-           2: {"Program", "ExcelLogWriter"},
-           3: {"Program", "Account", "ILogWriter", "ExcelLogWriter"}}
-
-
-def mark_changed(box):
-    box.fill.fore_color.rgb = CHANGED_BG
-    box.line.color.rgb = ACCENT
-    box.line.width = Pt(1.5)
+# Boxes that are new or changed in a variant, highlighted in dark blue; the
+# third-party library is new in every variant
+CHANGED = {1: {"Account", LIBRARY},
+           2: {"Program", "ExcelLogWriter", LIBRARY},
+           3: {"Program", "Account", "ILogWriter", "ExcelLogWriter", LIBRARY}}
 
 
 def changed_key(s, y):
     """Explains the colour of the changed boxes, at the left margin."""
-    key = add_panel(s, M, y, Inches(0.32), Inches(0.32), CARD)
+    key = add_panel(s, M, y, Inches(0.32), Inches(0.32), RED_BG)
     key.adjustments[0] = 0.25
-    mark_changed(key)
-    add_text(s, M + Inches(0.45), y, Inches(2), Inches(0.32), "new or changed", size=DIAGRAM,
-             color=MUTED, anchor=MSO_ANCHOR.MIDDLE)
+    add_text(s, M + Inches(0.45), y, Inches(2.2), Inches(0.32), "new or changed",
+             size=DIAGRAM, color=MUTED, anchor=MSO_ANCHOR.MIDDLE)
 
 
 def described_box(s, x, y, w, h, name, description, red=False, name_size=BODY):
@@ -296,10 +289,8 @@ def state_chain(s, x, w, heading, chain, changed=()):
     """One state of the program as a dependency chain from top to bottom."""
     state_heading(s, x, w, heading)
     for i, (name, description) in enumerate(chain):
-        box = described_box(s, x, STATE_ROWS[i], w, STATE_BOX_H, name, description,
-                            red=name == LIBRARY, name_size=SMALL)
-        if name in changed:
-            mark_changed(box)
+        described_box(s, x, STATE_ROWS[i], w, STATE_BOX_H, name, description,
+                      red=name in changed, name_size=SMALL)
         if i:
             uses_down(s, x + w // 2, STATE_ROWS[i - 1] + STATE_BOX_H, STATE_ROWS[i])
 
@@ -311,8 +302,8 @@ def state_divider(s, x):
 
 
 def slide_variant1(prs):
-    """Variant 1: on the left the dependency chain before and after the change, with the
-    library highlighted; the lists on the right."""
+    """Variant 1: on the left the dependency chain before and after the change; the lists
+    on the right."""
     s = new_slide(prs, "Variant 1: Account Writes the Excel File")
     w = Inches(2.8)
     after_x = VARIANT_LIST_X - Inches(0.35) - w
@@ -357,10 +348,8 @@ def slide_variant2(prs):
             (ax, row[1], aw, "Account", ["Holds the", "account data"]),
             (bx, row[1], bw, "ExcelLogWriter", ["Writes the Excel file"]),
             (bx, row[2], bw, LIBRARY, ["Third-party", "Excel library"])]:
-        box = described_box(s, x, y, w, bh, name, description, red=name == LIBRARY,
-                            name_size=SMALL)
-        if name in CHANGED[2]:
-            mark_changed(box)
+        described_box(s, x, y, w, bh, name, description, red=name in CHANGED[2],
+                      name_size=SMALL)
     changed_key(s, BOTTOM - I(0.32))
     uses_down(s, ax + aw // 2, row[0] + bh, row[1])
     uses_down(s, bx + bw // 2, row[0] + bh, row[1])
@@ -401,10 +390,8 @@ def slide_variant3(prs):
             (bx, row[1], bw, "ILogWriter", ["Interface for logging"]),
             (bx, row[2], bw, "ExcelLogWriter", ["Writes the Excel file"]),
             (ax, row[2], aw, LIBRARY, ["Third-party", "Excel library"])]:
-        box = described_box(s, x, y, w, bh, name, description, red=name == LIBRARY,
-                            name_size=SMALL)
-        if name in CHANGED[3]:
-            mark_changed(box)
+        described_box(s, x, y, w, bh, name, description, red=name in CHANGED[3],
+                      name_size=SMALL)
     changed_key(s, BOTTOM - I(0.32))
     uses_down(s, ax + aw // 2, row[0] + bh, row[1])
     for y, x1, x2 in [(row[1], ax + aw, bx), (row[2], bx, ax + aw)]:
@@ -440,12 +427,10 @@ def slide_compare(prs):
                      bold=bold, align=PP_ALIGN.CENTER)
 
     def box(variant, x, y, w, name):
-        shape = class_box(s, x, y, w, bh, name, red=name == LIBRARY, size=DIAGRAM,
-                          wrap=False)
+        shape = class_box(s, x, y, w, bh, name, red=name in CHANGED[variant],
+                          size=DIAGRAM, wrap=False)
         # narrower than MONO_FONT: two boxes and the arrow fit side by side
         shape.text_frame.paragraphs[0].runs[0].font.name = BODY_FONT
-        if name in CHANGED[variant]:
-            mark_changed(shape)
 
     def down(x, y1, y2):
         uses_arrow(s, x, y1 + bh, x, y2)
