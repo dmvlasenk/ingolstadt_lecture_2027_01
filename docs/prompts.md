@@ -1402,3 +1402,36 @@ chane the question. make smht. like Let us think: how can we implement this?
 ## 2026-12-26 15:21
 
 commit
+
+## 2026-12-26 15:23
+
+next slide 
+Slide title: Variant 1: Account Writes the Excel File
+
+Diagram (boxes and arrows = references):
+Program → Account → ClosedXML
+(ClosedXML highlighted)
+
+Advantages (by mouse-click):
+- Smallest change: one class, one package
+
+Disadvantages
+- Account logic depends on a file format library
+- Every user of Account gets ClosedXML as well
+- Unit tests of Account now write files
+
+## 2026-12-26 15:25
+
+in diagram use the same arrows as before, add short descriptions
+
+## 2026-12-26 15:26
+
+"and writes Excel file"
+
+## 2026-12-26 15:27
+
+in disadvantages write as first smth. like  Single responsibility is broken
+
+## 2026-12-26 15:27
+
+commit
