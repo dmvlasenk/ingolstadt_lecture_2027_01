@@ -296,6 +296,45 @@ def slide_variant2(prs):
     variant_lists(s, VARIANT2_PROS, VARIANT2_CONS)
 
 
+# Slide 6: the way the program in Account/src/Account is built, Program calls both classes
+VARIANT3_PROS = [
+    "Account stays unchanged",
+    "Library swap: only the log class changes",
+]
+VARIANT3_CONS = [
+    "Hard to guarantee that every transaction is logged when the program grows",
+    "Program depends on the concrete log class",
+    "Hard to keep Excel file and account data consistent, e.g. on write errors",
+]
+
+
+def slide_variant3(prs):
+    """Variant 3, the current source code: Program on top uses Account and the log class
+    side by side; only the log class uses the library. It is called ExcelTransactionLog
+    in the code; the slide uses the name from slide_variant2."""
+    s = new_slide(prs, "Variant 3: Separate Class for the Excel File")
+    I = Inches
+    aw, bw, bh = I(2.7), I(2.35), I(1.25)   # columns as in slide_variant2, height
+    ax, bx = M, M + aw + I(1.5)
+    ac, bc = ax + aw // 2, bx + bw // 2
+    row = [TOP + k * (BOTTOM - bh - TOP) // 2 for k in range(3)]    # as in slide_variant1
+
+    # Program spans both columns, so that both arrows go straight down
+    described_box(s, ax, row[0], bx + bw - ax, bh, "Program",
+                  ["Operates the account according to user input", "and logs every withdrawal"],
+                  name_size=SMALL)
+    described_box(s, ax, row[1], aw, bh, "Account", ["Holds the account data"],
+                  name_size=SMALL)
+    described_box(s, bx, row[1], bw, bh, "ExcelLogWriter", ["Writes the Excel file"],
+                  name_size=SMALL)
+    described_box(s, bx, row[2], bw, bh, "ClosedXML", ["Third-party library", "for Excel files"],
+                  red=True, name_size=SMALL)
+    uses_down(s, ac, row[0] + bh, row[1])
+    uses_down(s, bc, row[0] + bh, row[1])
+    uses_down(s, bc, row[1] + bh, row[2])
+    variant_lists(s, VARIANT3_PROS, VARIANT3_CONS)
+
+
 GOAL = ("To become familiar with the approaches to handling the long-term risks "
         "of using third-party libraries.")
 QUESTIONS = [
@@ -1002,8 +1041,8 @@ def slide_inversion(prs):
 
 
 SLIDES = [slide_title, slide_start, slide_task, slide_variant1, slide_variant2,
-          slide_goal, slide_product, slide_risks, slide_actions, slide_wrap, slide_inversion,
-          slide_summary]
+          slide_variant3, slide_goal, slide_product, slide_risks, slide_actions, slide_wrap,
+          slide_inversion, slide_summary]
 
 
 if __name__ == "__main__":

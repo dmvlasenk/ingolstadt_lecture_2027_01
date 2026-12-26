@@ -1499,3 +1499,35 @@ make design of slide 3 line in slide 4
 ## 2026-12-26 16:23
 
 commit
+
+## 2026-12-26 16:23
+
+create next slide based on current architecture of source code
+
+## 2026-12-26 16:25
+
+why didnt you add transaction on the scheme
+
+## 2026-12-26 16:27
+
+delete third advantages
+
+## 2026-12-26 16:28
+
+make the name of exceö block like on the slide 5
+
+## 2026-12-26 16:33
+
+disadvantege 1 write smth like by program extension is hard to guarantee that we will write every transactions or smth. like this
+
+## 2026-12-26 16:34
+
+smht. lke we have business logic in program , but it is hard to test with unit tests.
+
+## 2026-12-26 16:38
+
+delte third disadvantage. add one more: hard to implement mechanism guarantees that guarantees consistency of exel file and acoount data (e.g. by errrors by writing in exel file)
+
+## 2026-12-26 16:38
+
+commit
