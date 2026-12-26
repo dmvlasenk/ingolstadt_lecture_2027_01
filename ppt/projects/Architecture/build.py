@@ -57,13 +57,13 @@ def slide_title(prs):
              size=SMALL, color=MUTED)
 
 
-# Slide 2; the questions are answered by AGENT_TAKEAWAYS
+# Slide 2; the questions are answered on slides 5 to 9 (1), 10 and 11 (2) and 12 (3)
 AGENT_GOAL = ("To learn how to keep control of architecture decisions "
               "when AI agents write the code.")
 AGENT_QUESTIONS = [
-    "Which architecture decisions does a small feature contain?",
-    "What happens when an agent decides without asking?",
-    "Which practices help us stay in control?",
+    "Which trade-offs do architecture decisions involve?",
+    "What are the architectural challenges of AI-generated code?",
+    "What are the best practices for architecture in AI-driven development?",
 ]
 
 
@@ -523,61 +523,59 @@ def slide_agent(prs):
     appear_on_click(s, message)
 
 
-# Slide 11: every item fits on one line
-DECISION_RISKS = [
-    "Choice and integration of libraries affect security, maintainability and licensing",
-    "More and more code has to be rewritten in later development",
-    "Code gets duplicated because it cannot be reused",
-    "The product becomes harder to test",
-]
+# Slide 11
+IMPACTS = ["Maintainability", "Licensing", "Security",
+           "Testability", "Development speed", "Reliability"]
+IMPACT_RULE = "Wrong architecture decisions are costly and can kill a product."
+# Slide 12: every item fits on one line
 AGENT_PRACTICES = [
-    "Gather architecturally significant requirements, constraints, stakeholder concerns",
-    "Consider alternatives",
-    "Document architecture decisions",
+    "Check architecture changes during code review",
+    "Give AI agents clear architecture rules (AGENTS.md, CLAUDE.md)",
     "Use tools for architecture checks",
-    "Establish a third-party process: evaluation, automatic license and security checks",
+    "Establish an architecture decision process (stakeholders, alternatives, decision)",
 ]
-AGENT_RULE = "Delegate the implementation, not the decision."
+AGENT_RULE = "The architect is responsible, so the architect decides, not the AI."
 
 
-def slide_agent_risks(prs):
-    """Consequences of wrong architecture decisions, below them today's best practices,
-    laid out like the blocks of slide_agent; the practices and the rule appear one per
-    click."""
-    s = new_slide(prs, "When Agents Decide Without Asking")
-    I = Inches
-    msg_h, gap = I(1.0), I(0.2)
-    blocks = [("Impact of wrong architecture decisions", DECISION_RISKS),
-              ("Best practices today", AGENT_PRACTICES)]
-    # equal rows in both blocks
-    pad_y, head_w = I(0.14), I(2.1)
-    space = BOTTOM - TOP - GAP - msg_h - gap - 2 * len(blocks) * pad_y
-    row_h = space // sum(len(items) for _, items in blocks)
-    tx, tw = M + PAD, CW - 2 * PAD
-    cards = []
-    y = TOP
-    for head, items in blocks:
-        h = len(items) * row_h + 2 * pad_y
-        shapes = [add_panel(s, M, y, CW, h, CARD),
-                  add_text(s, tx, y, head_w - I(0.1), h, head, size=SMALL, color=ACCENT,
-                           bold=True, anchor=MSO_ANCHOR.MIDDLE)]
-        for i, text in enumerate(items):
-            box = add_text(s, tx + head_w, y + pad_y + i * row_h, tw - head_w, row_h, text,
-                           size=SMALL, color=INK, anchor=MSO_ANCHOR.MIDDLE)
-            bullet(box.text_frame.paragraphs[0], I(0.25))
-            shapes.append(box)
-        card = s.shapes.add_group_shape(shapes)
-        card.name = head
-        cards.append(card)
-        y += h + gap
+CONCLUSION_H = Inches(1.0)
 
-    y = BOTTOM - msg_h
-    panel = add_panel(s, M, y, CW, msg_h, RED_BG)
-    text = add_text(s, M + PAD, y, CW - 2 * PAD, msg_h, AGENT_RULE, size=28, color=HL_TEXT,
-                    bold=True, align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE)
-    rule = s.shapes.add_group_shape([panel, text])
-    rule.name = "Rule"
-    appear_on_click(s, cards[1], rule)
+
+def conclusion(s, text):
+    """Highlighted conclusion at the bottom of a slide; appears on click."""
+    y = BOTTOM - CONCLUSION_H
+    panel = add_panel(s, M, y, CW, CONCLUSION_H, RED_BG)
+    label = add_text(s, M + PAD, y, CW - 2 * PAD, CONCLUSION_H, text, size=28, color=HL_TEXT,
+                     bold=True, align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE)
+    group = s.shapes.add_group_shape([panel, label])
+    group.name = "Conclusion"
+    appear_on_click(s, group)
+
+
+def slide_impact(prs):
+    """What architecture decisions affect: all qualities as a list in one card, below it
+    the conclusion."""
+    s = new_slide(prs, "What Architecture Decisions Affect")
+    h, pad_y = BOTTOM - TOP - GAP - CONCLUSION_H, Inches(0.2)
+    add_panel(s, M, TOP, CW, h, CARD)
+    row_h = (h - 2 * pad_y) // len(IMPACTS)
+    for i, text in enumerate(IMPACTS):
+        box = add_text(s, M + 2 * PAD, TOP + pad_y + i * row_h, CW - 4 * PAD, row_h, text,
+                       size=28, color=INK, anchor=MSO_ANCHOR.MIDDLE)
+        bullet(box.text_frame.paragraphs[0], Inches(0.45))
+    conclusion(s, IMPACT_RULE)
+
+
+def slide_practices(prs):
+    """Best practices in a card; the conclusion below appears on click."""
+    s = new_slide(prs, "Best Practices Today")
+    h, pad_y = BOTTOM - TOP - GAP - CONCLUSION_H, Inches(0.25)
+    add_panel(s, M, TOP, CW, h, CARD)
+    row_h = (h - 2 * pad_y) // len(AGENT_PRACTICES)
+    for i, text in enumerate(AGENT_PRACTICES):
+        box = add_text(s, M + PAD, TOP + pad_y + i * row_h, CW - 2 * PAD, row_h, text,
+                       size=BODY, color=INK, anchor=MSO_ANCHOR.MIDDLE)
+        bullet(box.text_frame.paragraphs[0])
+    conclusion(s, AGENT_RULE)
 
 
 GOAL = ("To become familiar with the approaches to handling the long-term risks "
@@ -1030,15 +1028,15 @@ TAKEAWAYS = [
 ]
 
 
-# Slide 12: the takeaways of slides 3 to 11
+# Slide 13: the takeaways of slides 3 to 12
 AGENT_TAKEAWAYS = [
-    ("Small features contain architecture decisions",
-     "Even an Excel export means choosing a structure and a library."),
+    ("The right architecture decision meets your product's requirements",
+     "To make it, gather information and weigh the alternatives."),
     ("Agents may decide without asking",
      "They assume typical needs. Your requirements and constraints may be different."),
-    ("Delegate the implementation, not the decision",
-     "Clarify requirements, compare alternatives, document the decision, "
-     "and check the result with tools."),
+    ("The architect is responsible for architecture decisions",
+     "Invest in tools, code reviews and agent instructions. "
+     "But remember: the responsibility is yours."),
 ]
 
 
@@ -1310,7 +1308,7 @@ def slide_inversion(prs):
 # slide_actions, slide_wrap, slide_inversion, slide_summary) are not in the deck any more
 SLIDES = [slide_title, slide_agent_goal, slide_start, slide_task, slide_variant1,
           slide_variant2, slide_variant3, slide_compare, slide_questions, slide_agent,
-          slide_agent_risks, slide_agent_takeaways]
+          slide_impact, slide_practices, slide_agent_takeaways]
 
 
 if __name__ == "__main__":
