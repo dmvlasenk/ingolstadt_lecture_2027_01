@@ -57,11 +57,11 @@ def slide_title(prs):
              size=SMALL, color=MUTED)
 
 
-# Example run of the ATM program, as on slide 3 of the Contract deck
-ATM_RUN = ["Initial balance: 2000", "Withdrawal: 500", "Balance: 1500",
+# Example run of the cash machine program, as on slide 3 of the Contract deck
+CASH_MACHINE_RUN = ["Initial balance: 2000", "Withdrawal: 500", "Balance: 1500",
            "Withdrawal: 300", "Balance: 1200"]
-AGENT_PROMPT = ("Extend the program: write every transaction to an Excel file "
-                "in given format.")
+TASK_DESCRIPTION = ("Add new functionality to the cash machine simulation program. "
+                    "Save every transaction to an Excel file in the given format.")
 
 
 # Public members of Account/src/Account/Account.cs, before the program is extended
@@ -108,7 +108,7 @@ def slide_start(prs):
     """Starting point: the existing program, an example run and its class diagram."""
     s = new_slide(prs, "Starting Point")
     I = Inches
-    add_text(s, M, TOP, CW, I(0.45), "Existing program (from the first talk): ATM simulation",
+    add_text(s, M, TOP, CW, I(0.45), "Existing program (from the first talk): cash machine simulation",
              size=BODY, color=INK, bold=True)
     y = TOP + I(0.7)
 
@@ -117,7 +117,7 @@ def slide_start(prs):
     add_panel(s, M, y, w, BOTTOM - y, CODE_BG)
     ty = panel_header(s, M, y, w, "EXAMPLE", CODE_DIM, label_size=DIAGRAM)
     rows = []
-    for text in ATM_RUN:
+    for text in CASH_MACHINE_RUN:
         result = text.startswith("Balance")
         rows.append([(text, SMALL, CODE_ACCENT if result else CODE_FG, MONO_FONT, result)])
     add_rich(s, M + PAD, ty, w - 2 * PAD, BOTTOM - PAD - ty, rows, space_after=16)
@@ -140,13 +140,25 @@ def slide_start(prs):
              size=DIAGRAM, color=MUTED, anchor=MSO_ANCHOR.MIDDLE)
 
 
-def slide_agent_prompt(prs):
-    """The prompt that extends the program, as a quote."""
-    s = new_slide(prs, "Prompt Given to the Coding Agent")
-    add_panel(s, M, TOP, CW, BOTTOM - TOP, CARD)
-    inset = Inches(1.2)
-    add_text(s, M + inset, TOP, CW - 2 * inset, BOTTOM - TOP, f"“{AGENT_PROMPT}”",
-             size=TITLE, color=INK, italic=True, anchor=MSO_ANCHOR.MIDDLE)
+TASK_QUESTION = "Let us think: how can we implement this?"
+
+
+def slide_task(prs):
+    """The task that extends the program and a question to the audience."""
+    s = new_slide(prs, "Task for the Project Team")
+    question_h = Inches(1.25)
+    h = BOTTOM - TOP - GAP - question_h
+    add_panel(s, M, TOP, CW, h, CARD)
+    tx, tw = M + Inches(0.5), CW - Inches(1.0)
+    add_rich(s, tx, TOP, tw, h, [
+        [("Task description:", 30, ACCENT, BODY_FONT, True)],
+        [(TASK_DESCRIPTION, 30, INK, BODY_FONT, False)],
+    ], space_after=14).text_frame.vertical_anchor = MSO_ANCHOR.MIDDLE
+
+    y = BOTTOM - question_h
+    add_panel(s, M, y, CW, question_h, RED_BG)
+    add_text(s, M + PAD, y, CW - 2 * PAD, question_h, TASK_QUESTION, size=28,
+             color=HL_TEXT, bold=True, align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE)
 
 
 GOAL = ("To become familiar with the approaches to handling the long-term risks "
@@ -868,7 +880,7 @@ def slide_inversion(prs):
     appear_on_click(s, pros, cons)
 
 
-SLIDES = [slide_title, slide_start, slide_agent_prompt, slide_goal, slide_product,
+SLIDES = [slide_title, slide_start, slide_task, slide_goal, slide_product,
           slide_risks, slide_actions, slide_wrap, slide_inversion, slide_summary]
 
 

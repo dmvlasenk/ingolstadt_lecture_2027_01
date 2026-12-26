@@ -1354,3 +1354,51 @@ in center
 ## 2026-12-26 15:08
 
 commit
+
+## 2026-12-26 15:12
+
+add smth like. let us imagine what can we get as a response? as blue box
+
+## 2026-12-26 15:13
+
+instead of promt let it be a an Jira task . note that studoents doesn*t know about jira. call it another way
+
+## 2026-12-26 15:14
+
+not task for the coding agent. task for project team
+
+## 2026-12-26 15:15
+
+make it together. "Task description: Extend the program. The program should write..."
+
+## 2026-12-26 15:15
+
+make description better
+
+## 2026-12-26 15:16
+
+dislike. smth. like add new functionality or smth. similar
+
+## 2026-12-26 15:18
+
+dislike atm. write smth. like  cach machine
+
+## 2026-12-26 15:18
+
+in description cachs machine simulation program.
+
+## 2026-12-26 15:19
+
+save... should be a new sentence
+
+## 2026-12-26 15:19
+
+check if atm is aulso used in annother presentation. if so, change to cache machine
+
+## 2026-12-26 15:20
+
+chane the question. make smht. like Let us think: how can we implement this?
+
+## 2026-12-26 15:21
+
+commit
