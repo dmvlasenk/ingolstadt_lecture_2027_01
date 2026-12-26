@@ -13,17 +13,39 @@ catch (Exception e) when (e is IOException or UnauthorizedAccessException)
     return 1;
 }
 
-if (ReadAmount("Initial balance: ") is not { } initialBalance)
+Account? account = null;
+while (account is null)
 {
-    Console.Error.WriteLine("No initial balance was entered.");
-    return 1;
-}
+    if (ReadAmount("Initial balance: ") is not { } initialBalance)
+    {
+        Console.Error.WriteLine("No initial balance was entered.");
+        return 1;
+    }
 
-var account = new Account(initialBalance);
+    try
+    {
+        account = new Account(initialBalance);
+    }
+    catch (ArgumentOutOfRangeException)
+    {
+        Console.WriteLine(string.Create(
+            CultureInfo.InvariantCulture, $"Cannot open an account with the balance {initialBalance}."));
+    }
+}
 
 while (ReadAmount("Withdrawal (empty line to quit): ") is { } withdrawal)
 {
-    account.Withdraw(withdrawal);
+    try
+    {
+        account.Withdraw(withdrawal);
+    }
+    catch (ArgumentOutOfRangeException)
+    {
+        Console.WriteLine(string.Create(
+            CultureInfo.InvariantCulture, $"Cannot withdraw {withdrawal}. Balance: {account.Balance}"));
+        continue;
+    }
+
     Console.WriteLine(string.Create(CultureInfo.InvariantCulture, $"Balance: {account.Balance}"));
 
     try

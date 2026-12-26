@@ -1272,3 +1272,27 @@ Extend the account program: write every transaction to an Excel file
 ## 2026-12-26 14:40
 
 коммить
+
+## 2026-12-26 14:41
+
+Withdrawal (empty line to quit): .300
+Balance: 369.700
+Withdrawal (empty line to quit): -300
+Unhandled exception. System.ArgumentOutOfRangeException: withdrawal ('-300') must be a non-negative and non-zero value. (Parameter 'withdrawal')
+Actual value was -300.
+   at System.ArgumentOutOfRangeException.ThrowNegativeOrZero[T](T value, String paramName)
+   at System.ArgumentOutOfRangeException.ThrowIfNegativeOrZero[T](T value, String paramName)
+   at Account.Withdraw(Decimal withdrawal) in C:\DmitrySoft\ingolstadt_lecture_2027_01\Account\src\Account\Account.cs:line 33
+   at Program.<Main>$(String[] args) in C:\DmitrySoft\ingolstadt_lecture_2027_01\Account\src\Account\Program.cs:line 26
+
+если не можем снять деньги
+
+ программа должна сказать что не может, а не вылетать.
+
+## 2026-12-26 14:43
+
+не нравится. не дублируй логику, вызови видрау в трай-кетч блоке.
+
+## 2026-12-26 14:46
+
+коммить.
