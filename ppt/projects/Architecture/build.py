@@ -210,6 +210,10 @@ LIBRARY = "???"
 
 # Slide 5: the first way to implement the task, Account uses the Excel library directly
 # (name, description lines); each one uses the next
+BEFORE_CHAIN = [    # the existing program, as on slide 3
+    ("Program", ["Operates the account", "according to user input"]),
+    ("Account", ["Holds the account data"]),
+]
 VARIANT1_CHAIN = [
     ("Program", ["Operates the account", "according to user input"]),
     ("Account", ["Holds the account data", "and writes Excel file"]),
@@ -217,11 +221,32 @@ VARIANT1_CHAIN = [
 ]
 VARIANT1_PROS = ["Smallest change: one class, one package"]
 VARIANT1_CONS = [
-    "Single responsibility is broken: Account now has two jobs",
-    "Account logic depends on a file format library",
-    "Every user of Account gets the Excel library as well",
+    "Single responsibility for Account is broken: it now has two jobs",
+    "Dependency inversion is broken: Account depends directly on the Excel library",
     "Unit tests of Account now write files",
 ]
+
+
+# Boxes that are new or changed in a variant (the library keeps its own colour)
+CHANGED_BG = RGBColor(0xB5, 0xD6, 0xF7)
+CHANGED = {1: {"Account"},
+           2: {"Program", "ExcelLogWriter"},
+           3: {"Program", "Account", "ILogWriter", "ExcelLogWriter"}}
+
+
+def mark_changed(box):
+    box.fill.fore_color.rgb = CHANGED_BG
+    box.line.color.rgb = ACCENT
+    box.line.width = Pt(1.5)
+
+
+def changed_key(s, y):
+    """Explains the colour of the changed boxes, at the left margin."""
+    key = add_panel(s, M, y, Inches(0.32), Inches(0.32), CARD)
+    key.adjustments[0] = 0.25
+    mark_changed(key)
+    add_text(s, M + Inches(0.45), y, Inches(2), Inches(0.32), "new or changed", size=DIAGRAM,
+             color=MUTED, anchor=MSO_ANCHOR.MIDDLE)
 
 
 def described_box(s, x, y, w, h, name, description, red=False, name_size=BODY):
@@ -245,9 +270,9 @@ def uses_down(s, x, top, bottom):
              color=MUTED, anchor=MSO_ANCHOR.MIDDLE)
 
 
-def variant_lists(s, pros, cons):
+def variant_lists(s, pros, cons, x=VARIANT_LIST_X):
     """Advantages and disadvantages on the right of a variant slide, one list per click."""
-    x, split = VARIANT_LIST_X, Inches(1.9)
+    split = Inches(1.9)
     w = M + CW - x
     appear_on_click(
         s,
@@ -255,20 +280,46 @@ def variant_lists(s, pros, cons):
         bullet_list(s, x, TOP + split, w, BOTTOM - TOP - split, "Disadvantages", cons))
 
 
-def slide_variant1(prs):
-    """Variant 1, laid out like slide_variant3: the dependency chain from top to bottom on
-    the left with the library highlighted, the lists on the right."""
-    s = new_slide(prs, "Variant 1: Account Writes the Excel File")
-    I = Inches
-    bw, bh = I(3.1), I(1.25)
-    x = M + (VARIANT_LIST_X - I(0.3) - M - bw) // 2     # centred in the space left of the lists
-    step = (BOTTOM - bh - TOP) // (len(VARIANT1_CHAIN) - 1)
-    for i, (name, description) in enumerate(VARIANT1_CHAIN):
-        y = TOP + i * step
-        described_box(s, x, y, bw, bh, name, description, red=name == LIBRARY,
-                      name_size=SMALL)
+# Diagrams before and after the change (slides 5 and 6): box height and the three rows
+# below the headings
+STATE_BOX_H = Inches(1.25)
+STATE_ROWS = [TOP + Inches(0.6) + k * (BOTTOM - STATE_BOX_H - TOP - Inches(0.6)) // 2
+              for k in range(3)]
+
+
+def state_heading(s, x, w, text):
+    add_text(s, x, TOP, w, Inches(0.6), text, size=BODY, color=ACCENT, bold=True,
+             align=PP_ALIGN.CENTER)
+
+
+def state_chain(s, x, w, heading, chain, changed=()):
+    """One state of the program as a dependency chain from top to bottom."""
+    state_heading(s, x, w, heading)
+    for i, (name, description) in enumerate(chain):
+        box = described_box(s, x, STATE_ROWS[i], w, STATE_BOX_H, name, description,
+                            red=name == LIBRARY, name_size=SMALL)
+        if name in changed:
+            mark_changed(box)
         if i:
-            uses_down(s, x + bw // 2, y - step + bh, y)
+            uses_down(s, x + w // 2, STATE_ROWS[i - 1] + STATE_BOX_H, STATE_ROWS[i])
+
+
+def state_divider(s, x):
+    divider = line(s, x, TOP, x, BOTTOM)
+    divider.line.color.rgb = CARD_LINE
+    divider.line.width = Pt(1)
+
+
+def slide_variant1(prs):
+    """Variant 1: on the left the dependency chain before and after the change, with the
+    library highlighted; the lists on the right."""
+    s = new_slide(prs, "Variant 1: Account Writes the Excel File")
+    w = Inches(2.8)
+    after_x = VARIANT_LIST_X - Inches(0.35) - w
+    state_chain(s, M, w, "Before", BEFORE_CHAIN)
+    state_chain(s, after_x, w, "After", VARIANT1_CHAIN, CHANGED[1])
+    changed_key(s, BOTTOM - Inches(0.32))
+    state_divider(s, (M + w + after_x) // 2)
     variant_lists(s, VARIANT1_PROS, VARIANT1_CONS)
 
 
@@ -278,81 +329,93 @@ VARIANT2_PROS = [
     "Library swap: only the log class changes",
 ]
 VARIANT2_CONS = [
-    "Hard to guarantee that every transaction is logged when the program grows",
-    "Program depends on the concrete log class",
+    "Single responsibility for Program is broken",
+    "Easy to forget logging when the program grows",
     "Hard to keep Excel file and account data consistent, e.g. on write errors",
 ]
 
 
 def slide_variant2(prs):
-    """Variant 2, the current source code: Program on top uses Account and the log class
-    side by side; only the log class uses the library. It is called ExcelTransactionLog
-    in the code; the slide uses the name from slide_variant3."""
+    """Variant 2, the current source code: on the left the program before the change, as in
+    slide_variant1; after it, Program uses Account and the log class side by side and only
+    the log class uses the library. It is called ExcelTransactionLog in the code; the slide
+    uses the name from slide_variant3."""
     s = new_slide(prs, "Variant 2: Program as Orchestrator")
     I = Inches
-    aw, bw, bh = I(2.6), I(2.6), I(1.25)   # columns as in slide_variant3, height
-    ax, bx = M, M + aw + I(1.4)
-    ac, bc = ax + aw // 2, bx + bw // 2
-    row = [TOP + k * (BOTTOM - bh - TOP) // 2 for k in range(3)]    # as in slide_variant1
+    before_w = I(2.5)
+    state_chain(s, M, before_w, "Before", BEFORE_CHAIN)
 
+    aw, bw, bh, row = I(1.6), I(2.35), STATE_BOX_H, STATE_ROWS
+    ax = M + before_w + I(0.35)
+    bx = ax + aw + I(0.25)
+    state_divider(s, (M + before_w + ax) // 2)
+    state_heading(s, ax, bx + bw - ax, "After")
     # Program spans both columns, so that both arrows go straight down
-    described_box(s, ax, row[0], bx + bw - ax, bh, "Program",
-                  ["Operates the account according to user input", "and logs every withdrawal"],
-                  name_size=SMALL)
-    described_box(s, ax, row[1], aw, bh, "Account", ["Holds the account data"],
-                  name_size=SMALL)
-    described_box(s, bx, row[1], bw, bh, "ExcelLogWriter", ["Writes the Excel file"],
-                  name_size=SMALL)
-    described_box(s, bx, row[2], bw, bh, LIBRARY, ["Third-party Excel library"],
-                  red=True, name_size=SMALL)
-    uses_down(s, ac, row[0] + bh, row[1])
-    uses_down(s, bc, row[0] + bh, row[1])
-    uses_down(s, bc, row[1] + bh, row[2])
-    variant_lists(s, VARIANT2_PROS, VARIANT2_CONS)
+    for x, y, w, name, description in [
+            (ax, row[0], bx + bw - ax, "Program",
+             ["Operates the account according to", "user input and logs every withdrawal"]),
+            (ax, row[1], aw, "Account", ["Holds the", "account data"]),
+            (bx, row[1], bw, "ExcelLogWriter", ["Writes the Excel file"]),
+            (bx, row[2], bw, LIBRARY, ["Third-party", "Excel library"])]:
+        box = described_box(s, x, y, w, bh, name, description, red=name == LIBRARY,
+                            name_size=SMALL)
+        if name in CHANGED[2]:
+            mark_changed(box)
+    changed_key(s, BOTTOM - I(0.32))
+    uses_down(s, ax + aw // 2, row[0] + bh, row[1])
+    uses_down(s, bx + bw // 2, row[0] + bh, row[1])
+    uses_down(s, bx + bw // 2, row[1] + bh, row[2])
+    variant_lists(s, VARIANT2_PROS, VARIANT2_CONS, x=bx + bw + I(0.25))
 
 
 # Slide 7: the third way, Account owns the interface and ExcelLogWriter implements it
 VARIANT3_PROS = [
-    "Library swap: only ExcelLogWriter changes",
-    "Unit tests of Account need no file",
+    "Very easy to replace the Excel library",
+    "Every withdrawal is logged",
 ]
 VARIANT3_CONS = [
-    "Larger change: Account, Program and a new ExcelLogWriter",
+    "Larger change",
     "An initialization mechanism is needed to plug in the ExcelLogWriter",
-    "Harder to follow in the debugger",
     "Need a dummy implementation of ILogWriter for unit tests",
 ]
 
 
 def slide_variant3(prs):
-    """Variant 3, laid out like slide_inversion: Program, Account and the interface on the
-    left, ExcelLogWriter implements the interface and is the only part that uses the library;
-    advantages and disadvantages on the right, one list per click."""
+    """Variant 3: on the left the program before the change, as in slide_variant1; after it,
+    Account uses the interface next to it, ExcelLogWriter below implements the interface and
+    is the only part that uses the library."""
     s = new_slide(prs, "Variant 3: Adapter Pattern")
     I = Inches
-    aw, bw, bh = I(2.6), I(2.6), I(0.95)    # left and right column, height
-    ax, bx = M, M + aw + I(1.4)     # room for "implements" between the columns
-    ac, bc = ax + aw // 2, bx + bw // 2
-    row = [TOP + k * (BOTTOM - bh - TOP) // 3 for k in range(4)]
+    before_w = I(2.5)
+    state_chain(s, M, before_w, "Before", BEFORE_CHAIN)
 
-    def box(x, k, name, description, red=False):
-        described_box(s, x, row[k], aw if x == ax else bw, bh, name, [description],
-                      red=red, name_size=SMALL)
-
-    box(ax, 0, "Program", "Operates the account")
-    box(ax, 1, "Account", "Holds the account data")
-    box(ax, 2, "ILogWriter", "Interface for logging")
-    box(bx, 2, "ExcelLogWriter", "Writes the Excel file")
-    box(bx, 3, LIBRARY, "Third-party Excel library", red=True)
-    uses_down(s, ac, row[0] + bh, row[1])
-    uses_down(s, ac, row[1] + bh, row[2])
-    uses_down(s, bc, row[2] + bh, row[3])
-    mid = row[2] + bh // 2
-    implements_arrow(s, bx, mid, ax + aw, mid)
-    add_text(s, ax + aw, mid - I(0.42), bx - ax - aw, I(0.32), "implements",
-             size=DIAGRAM, color=MUTED, align=PP_ALIGN.CENTER)
-
-    variant_lists(s, VARIANT3_PROS, VARIANT3_CONS)
+    aw, bw, bh, row = I(1.6), I(2.35), STATE_BOX_H, STATE_ROWS
+    ax = M + before_w + I(0.3)
+    bx = ax + aw + I(0.55)      # room for "uses" between the columns
+    state_divider(s, (M + before_w + ax) // 2)
+    state_heading(s, ax, bx + bw - ax, "After")
+    for x, y, w, name, description in [
+            (ax, row[0], bx + bw - ax, "Program",
+             ["Operates the account", "according to user input"]),
+            (ax, row[1], aw, "Account", ["Holds the", "account data"]),
+            (bx, row[1], bw, "ILogWriter", ["Interface for logging"]),
+            (bx, row[2], bw, "ExcelLogWriter", ["Writes the Excel file"]),
+            (ax, row[2], aw, LIBRARY, ["Third-party", "Excel library"])]:
+        box = described_box(s, x, y, w, bh, name, description, red=name == LIBRARY,
+                            name_size=SMALL)
+        if name in CHANGED[3]:
+            mark_changed(box)
+    changed_key(s, BOTTOM - I(0.32))
+    uses_down(s, ax + aw // 2, row[0] + bh, row[1])
+    for y, x1, x2 in [(row[1], ax + aw, bx), (row[2], bx, ax + aw)]:
+        uses_arrow(s, x1, y + bh // 2, x2, y + bh // 2)
+        add_text(s, ax + aw, y + bh // 2 - I(0.4), bx - ax - aw, I(0.32), "uses",
+                 size=DIAGRAM, color=MUTED, align=PP_ALIGN.CENTER)
+    bc = bx + bw // 2
+    implements_arrow(s, bc, row[2], bc, row[1] + bh)
+    add_text(s, bc - I(1.7), row[1] + bh, I(1.5), row[2] - row[1] - bh, "implements",
+             size=DIAGRAM, color=MUTED, align=PP_ALIGN.RIGHT, anchor=MSO_ANCHOR.MIDDLE)
+    variant_lists(s, VARIANT3_PROS, VARIANT3_CONS, x=bx + bw + I(0.2))
 
 
 def slide_compare(prs):
@@ -376,11 +439,13 @@ def slide_compare(prs):
             add_text(s, x, y, w, h, text, size=size, color=color,
                      bold=bold, align=PP_ALIGN.CENTER)
 
-    def box(x, y, w, name):
+    def box(variant, x, y, w, name):
         shape = class_box(s, x, y, w, bh, name, red=name == LIBRARY, size=DIAGRAM,
                           wrap=False)
         # narrower than MONO_FONT: two boxes and the arrow fit side by side
         shape.text_frame.paragraphs[0].runs[0].font.name = BODY_FONT
+        if name in CHANGED[variant]:
+            mark_changed(shape)
 
     def down(x, y1, y2):
         uses_arrow(s, x, y1 + bh, x, y2)
@@ -389,7 +454,7 @@ def slide_compare(prs):
     x1, y = M, rows(3)
     heading(x1, wide, 1, "Account writes file")
     for k, name in enumerate(["Program", "Account", LIBRARY]):
-        box(x1 + (wide - rw) // 2, y[k], rw, name)
+        box(1, x1 + (wide - rw) // 2, y[k], rw, name)
         if k:
             down(x1 + wide // 2, y[k - 1], y[k])
 
@@ -397,10 +462,10 @@ def slide_compare(prs):
     x2, y = x1 + wide + space, rows(3)
     right = x2 + right_dx
     heading(x2, wide, 2, "Program as orchestrator")
-    box(x2, y[0], wide, "Program")
-    box(x2, y[1], lw, "Account")
-    box(right, y[1], rw, "ExcelLogWriter")
-    box(right, y[2], rw, LIBRARY)
+    box(2, x2, y[0], wide, "Program")
+    box(2, x2, y[1], lw, "Account")
+    box(2, right, y[1], rw, "ExcelLogWriter")
+    box(2, right, y[2], rw, LIBRARY)
     down(x2 + lw // 2, y[0], y[1])
     down(right + rw // 2, y[0], y[1])
     down(right + rw // 2, y[1], y[2])
@@ -410,13 +475,15 @@ def slide_compare(prs):
     right = x3 + right_dx
     heading(x3, wide, 3, "Adapter pattern")
     for k, name in enumerate(["Program", "Account", "ILogWriter"]):
-        box(x3, y[k], lw, name)
+        box(3, x3, y[k], lw, name)
         if k:
             down(x3 + lw // 2, y[k - 1], y[k])
-    box(right, y[2], rw, "ExcelLogWriter")
-    box(right, y[3], rw, LIBRARY)
+    box(3, right, y[2], rw, "ExcelLogWriter")
+    box(3, right, y[3], rw, LIBRARY)
     implements_arrow(s, right, y[2] + bh // 2, x3 + lw, y[2] + bh // 2)
     down(right + rw // 2, y[2], y[3])
+
+    changed_key(s, BOTTOM + I(0.1))
 
     for x in (x2, x3):
         divider = line(s, x - space // 2, TOP, x - space // 2, BOTTOM)
@@ -426,7 +493,7 @@ def slide_compare(prs):
 
 # Slide 9: the questions that decide between the variants
 ARCHITECT_QUESTIONS = [
-    "Is this a one-off demo or a long-lived, growing product?",
+    "Is this a quick demo or a long-lived, growing product?",
     "Which third-party Excel library should we use?",
     "If writing fails (e.g. file is open), do we block the withdrawal?",
     "Will other log targets follow (CSV, database)?",

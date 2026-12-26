@@ -1802,3 +1802,73 @@ To become familiar with how architecture decisions arise in AI-driven developmen
 ## 2026-12-26 22:31:38
 
 commit
+
+## 2026-12-26 22:33:18
+
+instead one-off use smth. more usual for germans
+
+## 2026-12-26 22:38:09
+
+on this slide place on the left diagram how it was before (program and account),
+
+## 2026-12-26 22:38:40
+
+delete second disadvantage
+
+## 2026-12-26 22:40:45
+
+disadvantages: single responsibility for adapter is broken
+interface segregation for adapter is broken
+
+## 2026-12-26 22:42:29
+
+can we say that Dependency-Inversion is broken instead of interface segregation
+
+## 2026-12-26 22:44:34
+
+add in variant 2 on the left the same diagram as on the previous slide
+
+## 2026-12-26 22:47:39
+
+delete second disadvantage. 
+make first disadvantage shorter
+
+## 2026-12-26 22:48:58
+
+add as first disadvantage: single responsibility for Program is broken.
+
+## 2026-12-26 22:50:09
+
+check description of program right. it should as before and "and logs ..."
+
+## 2026-12-26 22:50:50
+
+delete disadvantag about debugger
+
+## 2026-12-26 22:51:56
+
+add before-diagram on the left
+
+## 2026-12-26 22:53:07
+
+убери второй адвантадж. первый напиши что очень легко осуществлять замену экселевской библиотеки
+
+## 2026-12-26 22:54:21
+
+да
+
+## 2026-12-26 22:55:03
+
+не делай расшифровку ларджер чандж
+
+## 2026-12-26 22:55:38
+
+перевормулируй второй адвантадж
+
+## 2026-12-26 22:56:30
+
+на всех диаграммах пометь голубым блоки которые меняются
+
+## 2026-12-26 23:00:01
+
+commit
