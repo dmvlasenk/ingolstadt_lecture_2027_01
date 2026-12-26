@@ -57,6 +57,22 @@ def slide_title(prs):
              size=SMALL, color=MUTED)
 
 
+# Slide 2; the questions are answered by AGENT_TAKEAWAYS
+AGENT_GOAL = ("To learn how to keep control of architecture decisions "
+              "when AI agents write the code.")
+AGENT_QUESTIONS = [
+    "Which architecture decisions does a small feature contain?",
+    "What happens when an agent decides without asking?",
+    "Which practices help us stay in control?",
+]
+
+
+def slide_agent_goal(prs):
+    """Goal of the talk and the guiding questions, one card each."""
+    s = new_slide(prs, "Today's Goal")
+    goal_cards(s, AGENT_GOAL, "What we will look at", AGENT_QUESTIONS)
+
+
 # Example run of the cash machine program, as on slide 3 of the Contract deck
 CASH_MACHINE_RUN = ["Initial balance: 2000", "Withdrawal: 500", "Balance: 1500",
            "Withdrawal: 300", "Balance: 1200"]
@@ -188,11 +204,11 @@ def slide_task(prs):
              color=HL_TEXT, bold=True, align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE)
 
 
-# Slides 4 to 7: the Excel library is still open, slide 9 shows the choice of the agent
+# Slides 5 to 8: the Excel library is still open, slide 10 shows the choice of the agent
 LIBRARY = "???"
 
 
-# Slide 4: the first way to implement the task, Account uses the Excel library directly
+# Slide 5: the first way to implement the task, Account uses the Excel library directly
 # (name, description lines); each one uses the next
 VARIANT1_CHAIN = [
     ("Program", ["Operates the account", "according to user input"]),
@@ -209,7 +225,7 @@ VARIANT1_CONS = [
 
 
 def described_box(s, x, y, w, h, name, description, red=False, name_size=BODY):
-    """Box of a variant diagram: the name and italic description lines, as on slide 2."""
+    """Box of a variant diagram: the name and italic description lines, as on slide 3."""
     box = class_box(s, x, y, w, h, name, description, red=red, size=DIAGRAM)
     name_p, *description_ps = box.text_frame.paragraphs
     name_p.runs[0].font.size = Pt(name_size)
@@ -256,7 +272,7 @@ def slide_variant1(prs):
     variant_lists(s, VARIANT1_PROS, VARIANT1_CONS)
 
 
-# Slide 5: the way the program in Account/src/Account is built, Program calls both classes
+# Slide 6: the way the program in Account/src/Account is built, Program calls both classes
 VARIANT2_PROS = [
     "Account stays unchanged",
     "Library swap: only the log class changes",
@@ -295,7 +311,7 @@ def slide_variant2(prs):
     variant_lists(s, VARIANT2_PROS, VARIANT2_CONS)
 
 
-# Slide 6: the third way, Account owns the interface and ExcelLogWriter implements it
+# Slide 7: the third way, Account owns the interface and ExcelLogWriter implements it
 VARIANT3_PROS = [
     "Library swap: only ExcelLogWriter changes",
     "Unit tests of Account need no file",
@@ -408,7 +424,7 @@ def slide_compare(prs):
         divider.line.width = Pt(1)
 
 
-# Slide 8: the questions that decide between the variants
+# Slide 9: the questions that decide between the variants
 ARCHITECT_QUESTIONS = [
     "Is this a one-off demo or a long-lived, growing product?",
     "Which third-party Excel library should we use?",
@@ -444,7 +460,7 @@ def slide_questions(prs):
     appear_on_click(s, decision)
 
 
-# Slide 9: what the agent delivered, from commit 73f2082 (all files but docs/prompts.md)
+# Slide 10: what the agent delivered, from commit 73f2082 (all files but docs/prompts.md)
 AGENT_RESULT = [    # (block, [(label, value)])
     ("Architecture decisions", [("Structure", "Program as orchestrator"),
                                 ("New library", "ClosedXML")]),
@@ -464,7 +480,7 @@ def slide_agent(prs):
     h = BOTTOM - TOP - GAP - msg_h
     w = I(9.2)
 
-    # Left: the prompt (the task of slide 3), below it the decisions and the statistics
+    # Left: the prompt (the task of slide 4), below it the decisions and the statistics
     prompt_h, gap = I(1.5), I(0.2)
     tx, tw = M + PAD, w - 2 * PAD
     add_panel(s, M, TOP, w, prompt_h, CODE_BG)
@@ -507,7 +523,7 @@ def slide_agent(prs):
     appear_on_click(s, message)
 
 
-# Slide 10: every item fits on one line
+# Slide 11: every item fits on one line
 DECISION_RISKS = [
     "Choice and integration of libraries affect security, maintainability and licensing",
     "More and more code has to be rewritten in later development",
@@ -1014,10 +1030,31 @@ TAKEAWAYS = [
 ]
 
 
+# Slide 12: the takeaways of slides 3 to 11
+AGENT_TAKEAWAYS = [
+    ("Small features contain architecture decisions",
+     "Even an Excel export means choosing a structure and a library."),
+    ("Agents may decide without asking",
+     "They assume typical needs. Your requirements and constraints may be different."),
+    ("Delegate the implementation, not the decision",
+     "Clarify requirements, compare alternatives, document the decision, "
+     "and check the result with tools."),
+]
+
+
+def slide_agent_takeaways(prs):
+    takeaway_slide(prs, "Key Takeaways", AGENT_TAKEAWAYS)
+
+
 def slide_summary(prs):
-    """Last slide: one card with three takeaways, each a heading with its explanation
-    below; the takeaways appear one per click, the card with the first one."""
-    s = new_slide(prs, "Key takeaways")
+    """Last slide: the takeaways of the slides on dependency risks."""
+    takeaway_slide(prs, "Key takeaways", TAKEAWAYS)
+
+
+def takeaway_slide(prs, slide_heading, items):
+    """One card with the takeaways, each a heading with its explanation below; they
+    appear one per click, the card with the first one."""
+    s = new_slide(prs, slide_heading)
     I = Inches
     ch = BOTTOM - TOP
     panel = add_panel(s, M, TOP, CW, ch, CARD)
@@ -1025,11 +1062,11 @@ def slide_summary(prs):
     # Block height from its text (about 90 characters per body line); equal gaps
     # above, between and below the blocks
     head_h, line_h = I(0.6), I(0.42)
-    heights = [head_h + math.ceil(len(text) / 90) * line_h for _, text in TAKEAWAYS]
-    gap = (ch - sum(heights)) // (len(TAKEAWAYS) + 1)
+    heights = [head_h + math.ceil(len(text) / 90) * line_h for _, text in items]
+    gap = (ch - sum(heights)) // (len(items) + 1)
     takeaways = []
     by = TOP + gap
-    for i, ((head, text), bh) in enumerate(zip(TAKEAWAYS, heights)):
+    for i, ((head, text), bh) in enumerate(zip(items, heights)):
         title = add_text(s, tx, by, tw, head_h, head, size=BODY, color=INK,
                          font=HEAD_FONT, bold=True)
         body = add_text(s, tx, by + head_h, tw, bh - head_h, text, size=BODY,
@@ -1269,10 +1306,11 @@ def slide_inversion(prs):
     appear_on_click(s, pros, cons)
 
 
-SLIDES = [slide_title, slide_start, slide_task, slide_variant1, slide_variant2,
-          slide_variant3, slide_compare, slide_questions, slide_agent, slide_agent_risks,
-          slide_goal, slide_product, slide_risks, slide_actions, slide_wrap, slide_inversion,
-          slide_summary]
+# The builders of the former talk on dependency risks (slide_goal, slide_product, slide_risks,
+# slide_actions, slide_wrap, slide_inversion, slide_summary) are not in the deck any more
+SLIDES = [slide_title, slide_agent_goal, slide_start, slide_task, slide_variant1,
+          slide_variant2, slide_variant3, slide_compare, slide_questions, slide_agent,
+          slide_agent_risks, slide_agent_takeaways]
 
 
 if __name__ == "__main__":

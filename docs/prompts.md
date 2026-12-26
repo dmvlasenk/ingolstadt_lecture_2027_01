@@ -1685,3 +1685,15 @@ establish third-party management process (evaluation, automatic license and secu
 ## 2026-12-26 21:35:24
 
 commit
+
+## 2026-12-26 21:36:32
+
+следующий слайд key takeaways
+
+## 2026-12-26 21:38:51
+
+вставь слайд Todays goal по аналогии со слайдом 12
+
+## 2026-12-26 21:39:40
+
+да, удали старые слайды и commit
